@@ -1,93 +1,114 @@
 # AegisDroid
 
+AegisDroid has two parts: a native Android HOME app for an on-device overview,
+and a Python desktop toolkit for USB/ADB inventory, audits, reversible package
+disabling and raw performance measurements. The Android APK does not perform
+ADB, root, uninstall or disable operations.
 
+## Python desktop toolkit
 
-## Getting started
+Requirements: Python 3.10+ and Android SDK Platform Tools (`adb`). From the
+repository root, activate the existing environment and connect one authorized
+Android device with USB debugging enabled:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```sh
+source .venv/bin/activate
+python -m aegisdroid.main check
+python -m aegisdroid.main devices
+python -m aegisdroid.main scan
+python -m aegisdroid.main scan --device SERIAL --json scan.json
 ```
-cd existing_repo
-git remote add origin https://code.swecha.org/akshara.vangari/aegisdroid.git
-git branch -M main
-git push -uf origin main
+
+The scanner reports device identity and installed package information available
+through ADB. It classifies system/user apps and applies manufacturer/model rules
+for Samsung, Xiaomi, Redmi, POCO, OnePlus, Google/Pixel, Motorola, Vivo, iQOO,
+OPPO and Realme. Unknown and uncertain packages are not eligible for disabling.
+The default rule file contains no removal allowlist entries, so packages must be
+reviewed and explicitly allowlisted before the disable command can proceed.
+
+The only package modification currently implemented is `pm disable-user` for
+an allowlisted, non-system, non-protected package. It asks you to type the exact
+`disable PACKAGE` phrase. The operation is per Android user and can be reversed
+with `restore PACKAGE`, which asks for `enable PACKAGE`. ADB package-manager
+metadata snapshots are written under `backups/metadata/`; they do not include
+the APK or app data and cannot restore an uninstalled app. No operation runs
+automatically.
+
+```sh
+python -m aegisdroid.main disable PACKAGE --device SERIAL
+python -m aegisdroid.main restore PACKAGE --device SERIAL
+python -m aegisdroid.main export-history --output aegisdroid-history.json
 ```
 
-## Integrate with your tools
+The Android app can import this JSON through the system document picker to view
+recorded actions; the import is read-only and does not let the APK run ADB.
 
-* [Set up project integrations](https://code.swecha.org/akshara.vangari/aegisdroid/-/settings/integrations)
+### Performance snapshots
 
-## Collaborate with your team
+Snapshots record RAM from `/proc/meminfo`, `/data` capacity from `df`, device
+identity, capture time and the operator-supplied test conditions. Optional app
+launch timing uses Android `am start -W`; it launches the selected app and
+reports Android's start timing, not rendered-frame latency. Capture before and
+after under comparable conditions, then compare the raw values:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```sh
+python -m aegisdroid.main measure --output before.json --conditions "rebooted; idle 5 min; screen 50%; Wi-Fi on" --launch-package com.example.app
+# Perform the documented change manually, then repeat with the same conditions:
+python -m aegisdroid.main measure --output after.json --conditions "rebooted; idle 5 min; screen 50%; Wi-Fi on" --launch-package com.example.app
+python -m aegisdroid.main compare-measurements before.json after.json --output comparison.json
+```
 
-## Test and Deploy
+The comparison reports raw deltas only. It does not establish that a change
+improved performance. No device measurement has been run as part of this code
+change.
 
-Use the built-in continuous integration in GitLab.
+## Android app
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+The native Kotlin app is in [`launcher/android`](launcher/android/README.md). It
+offers a quick-launch Home, icon app drawer, searchable installed-app inventory,
+device information, a PackageManager-based overview of declared dangerous
+permissions with current granted/not-granted status per visible app,
+read-only history and performance snapshot import, plus a live snapshot of
+available device RAM and `/data` storage. Live values are current readings, not
+measured savings. A language selector supports English, Telugu and Hindi. It
+only reports system/user app flags; it does not identify ad/trackers from
+package names. The manifest includes a launcher query
+and requests broader package visibility for full inventory/permission review;
+store distribution may require policy approval. Choose it in Android Settings
+under **Default apps → Home app** (the exact menu labels vary by OEM).
+The first HOME launch and default-launcher selection have not yet been tested on
+a physical Android device.
 
-***
+After building, install the debug APK on a connected device with:
 
-# Editing this README
+```sh
+adb install -r launcher/android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Then select **AegisDroid** in the device's Home app chooser or in
+**Settings → Apps → Default apps → Home app**. Menu names vary by Android/OEM.
 
-## Suggestions for a good README
+Build with the existing wrapper, Java 21 and Android SDK Platform 35 / Build
+Tools 35.0.0:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```sh
+cd launcher/android
+./gradlew assembleDebug
+```
 
-## Name
-Choose a self-explaining name for your project.
+APK: `launcher/android/app/build/outputs/apk/debug/app-debug.apk`.
+`QUERY_ALL_PACKAGES` is declared for inventory; app visibility and metadata vary
+by Android release and distribution policy. Permission details should be
+reviewed in Android Settings.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Tests and documentation
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```sh
+PYTHONPATH=. .venv/bin/python -m pytest -q
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+See [architecture](docs/architecture.md) and [safety policy](docs/safety.md).
+The implemented scanner, safety gate, state records, performance parsers and
+Android compilation have automated checks. Physical-device launcher behavior,
+real performance comparisons, OEM-specific rule coverage and permission
+history coverage remain unverified or limited.

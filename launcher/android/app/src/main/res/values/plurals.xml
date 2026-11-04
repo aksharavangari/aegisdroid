@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="dashboard_app_count">
+        <item quantity="one">%1$d application visible to AegisDroid on this Android version</item>
+        <item quantity="other">%1$d applications visible to AegisDroid on this Android version</item>
+    </plurals>
+    <plurals name="permission_summary">
+        <item quantity="one">%1$d app currently has %2$d granted dangerous runtime permissions reported by PackageManager.</item>
+        <item quantity="other">%1$d apps currently have %2$d granted dangerous runtime permissions reported by PackageManager.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="dashboard_app_count">
+        <item quantity="one">ఈ Android సంస్కరణలో AegisDroid‌కు కనిపించే యాప్: %1$d</item>
+        <item quantity="other">ఈ Android సంస్కరణలో AegisDroid‌కు కనిపించే యాప్‌లు: %1$d</item>
+    </plurals>
+    <plurals name="permission_summary">
+        <item quantity="one">PackageManager తెలిపిన ప్రమాదకర రన్‌టైమ్ అనుమతి పొందిన యాప్‌లు: %1$d; అనుమతులు: %2$d.</item>
+        <item quantity="other">PackageManager తెలిపిన ప్రమాదకర రన్‌టైమ్ అనుమతులు పొందిన యాప్‌లు: %1$d; అనుమతులు: %2$d.</item>
+    </plurals>
+</resources>

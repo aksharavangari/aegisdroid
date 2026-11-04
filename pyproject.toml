@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src", "config" = "config"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["aegisdroid*", "config*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+config = ["*.json"]
+
+[project]
+name = "aegisdroid"
+version = "0.1.0"
+description = "Cross-device Android privacy and debloating toolkit"
+requires-python = ">=3.10"
+dependencies = [
+    "rich>=15.0.0",
+    "typer>=0.27.3",
+    "pydantic>=2.14.2",
+]
+
+[project.scripts]
+aegisdroid = "aegisdroid.main:app"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

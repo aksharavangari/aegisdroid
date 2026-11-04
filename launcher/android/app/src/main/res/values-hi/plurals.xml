@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="dashboard_app_count">
+        <item quantity="one">इस Android संस्करण में AegisDroid को दिखने वाला ऐप: %1$d</item>
+        <item quantity="other">इस Android संस्करण में AegisDroid को दिखने वाले ऐप: %1$d</item>
+    </plurals>
+    <plurals name="permission_summary">
+        <item quantity="one">PackageManager के अनुसार %1$d ऐप को %2$d खतरनाक रनटाइम अनुमतियाँ मिली हैं।</item>
+        <item quantity="other">PackageManager के अनुसार %1$d ऐप को %2$d खतरनाक रनटाइम अनुमतियाँ मिली हैं।</item>
+    </plurals>
+</resources>

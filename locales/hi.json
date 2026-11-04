@@ -1,0 +1,17 @@
+{
+  "app_name": "AegisDroid",
+  "version": "0.1.0",
+  "adb_available": "ADB उपलब्ध है",
+  "adb_not_found": "ADB नहीं मिला। Android SDK platform-tools स्थापित करें।",
+  "no_device": "किसी Android डिवाइस से कनेक्शन नहीं है",
+  "device_unauthorized": "डिवाइस अधिकृत नहीं है। ADB के माध्यम से अधिकृत करें।",
+  "device_offline": "डिवाइस ऑफलाइन है",
+  "device_connected": "डिवाइस जुड़ा हुआ: {manufacturer} {model}",
+  "device_info": "डिवाइस जानकारी",
+  "serial": "Serial: {serial}",
+  "manufacturer": "निर्माता: {manufacturer}",
+  "model": "मॉडल: {model}",
+  "android_version": "Android संस्करण: {version}",
+  "sdk_version": "SDK संस्करण: {sdk}",
+  "checking": "जांच कर रहा हूं..."
+}
