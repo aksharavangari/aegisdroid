@@ -1,0 +1,21 @@
+{
+  "description": "Explicit allowlists only. Unknown and uncertain apps remain blocked from debloating.",
+  "generic": {
+    "remove": [],
+    "keep": [],
+    "uncertain": []
+  },
+  "oem": {
+    "samsung": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "xiaomi": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "redmi": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "poco": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "oneplus": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "google": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "motorola": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "vivo": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "iqoo": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "oppo": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}},
+    "realme": {"default": {"remove": [], "keep": [], "uncertain": []}, "models": {}}
+  }
+}

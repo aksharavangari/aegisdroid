@@ -1,0 +1,17 @@
+{
+  "app_name": "AegisDroid",
+  "version": "0.1.0",
+  "adb_available": "ADB is available",
+  "adb_not_found": "ADB not found. Please install Android SDK platform-tools.",
+  "no_device": "No Android device connected",
+  "device_unauthorized": "Device is unauthorized. Please authorize via ADB.",
+  "device_offline": "Device is offline",
+  "device_connected": "Device connected: {manufacturer} {model}",
+  "device_info": "Device Information",
+  "serial": "Serial: {serial}",
+  "manufacturer": "Manufacturer: {manufacturer}",
+  "model": "Model: {model}",
+  "android_version": "Android Version: {version}",
+  "sdk_version": "SDK Version: {sdk}",
+  "checking": "Checking..."
+}

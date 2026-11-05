@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="dashboard_app_count">
+        <item quantity="one">इस Android संस्करण में AegisDroid को दिखने वाला ऐप: %d</item>
+        <item quantity="other">इस Android संस्करण में AegisDroid को दिखने वाले ऐप: %d</item>
+    </plurals>
+    <plurals name="security_scan_package_count">
+        <item quantity="one">%d इंस्टॉल किया गया ऐप</item>
+        <item quantity="other">%d इंस्टॉल किए गए ऐप</item>
+    </plurals>
+    <plurals name="security_scan_observation_count">
+        <item quantity="one">%d प्रमाण-आधारित अवलोकन</item>
+        <item quantity="other">%d प्रमाण-आधारित अवलोकन</item>
+    </plurals>
+    <plurals name="sdk_signature_scan_partial">
+        <item quantity="one">%d ऐप के APK DEX हस्ताक्षर उपलब्ध नहीं थे या आंशिक रूप से पढ़े गए। इस ऐप में मेल न मिलने का परिणाम निर्णायक नहीं है।</item>
+        <item quantity="other">%d ऐप के APK DEX हस्ताक्षर उपलब्ध नहीं थे या आंशिक रूप से पढ़े गए। इन ऐप्स में मेल न मिलने का परिणाम निर्णायक नहीं है।</item>
+    </plurals>
+    <plurals name="permission_overview_summary">
+        <item quantity="one">%1$d ऐप संवेदनशील रनटाइम अनुमतियाँ माँगता है। मिली हुई: %2$d · नहीं मिली: %3$d.</item>
+        <item quantity="other">%1$d ऐप संवेदनशील रनटाइम अनुमतियाँ माँगते हैं। मिली हुई: %2$d · नहीं मिली: %3$d.</item>
+    </plurals>
+    <plurals name="visible_app_count">
+        <item quantity="one">%1$d ऐप दिखाया जा रहा है</item>
+        <item quantity="other">%1$d ऐप दिखाए जा रहे हैं</item>
+    </plurals>
+</resources>

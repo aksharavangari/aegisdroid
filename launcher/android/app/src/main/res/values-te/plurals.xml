@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="dashboard_app_count">
+        <item quantity="one">ఈ Android సంస్కరణలో AegisDroid‌కు కనిపించే యాప్: %d</item>
+        <item quantity="other">ఈ Android సంస్కరణలో AegisDroid‌కు కనిపించే యాప్‌లు: %d</item>
+    </plurals>
+    <plurals name="security_scan_package_count">
+        <item quantity="one">%d ఇన్‌స్టాల్ చేసిన యాప్</item>
+        <item quantity="other">%d ఇన్‌స్టాల్ చేసిన యాప్‌లు</item>
+    </plurals>
+    <plurals name="security_scan_observation_count">
+        <item quantity="one">%d ఆధారాలతో కూడిన పరిశీలన</item>
+        <item quantity="other">%d ఆధారాలతో కూడిన పరిశీలనలు</item>
+    </plurals>
+    <plurals name="sdk_signature_scan_partial">
+        <item quantity="one">%d యాప్ APK DEX సంతకాలు అందుబాటులో లేవు లేదా భాగంగా మాత్రమే చదవబడ్డాయి. ఈ యాప్‌కు సరిపోలికలు లేవన్న ఫలితం నిర్ధారణ కాదు.</item>
+        <item quantity="other">%d యాప్‌ల APK DEX సంతకాలు అందుబాటులో లేవు లేదా భాగంగా మాత్రమే చదవబడ్డాయి. ఆ యాప్‌లకు సరిపోలికలు లేవన్న ఫలితం నిర్ధారణ కాదు.</item>
+    </plurals>
+    <plurals name="permission_overview_summary">
+        <item quantity="one">సున్నితమైన రన్‌టైమ్ అనుమతులు కోరుతున్న యాప్‌లు: %1$d. పొందినవి: %2$d · పొందనివి: %3$d.</item>
+        <item quantity="other">సున్నితమైన రన్‌టైమ్ అనుమతులు కోరుతున్న యాప్‌లు: %1$d. పొందినవి: %2$d · పొందనివి: %3$d.</item>
+    </plurals>
+    <plurals name="visible_app_count">
+        <item quantity="one">%1$d యాప్ చూపబడుతోంది</item>
+        <item quantity="other">%1$d యాప్‌లు చూపబడుతున్నాయి</item>
+    </plurals>
+</resources>
