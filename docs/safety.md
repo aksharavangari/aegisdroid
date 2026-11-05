@@ -38,8 +38,20 @@ behavior require verification on a physical Android device.
 - Add packages to an explicit allowlist only after reviewing device-specific
   impact. Protected package checks cannot be overridden by the rules.
 - Performance commands collect measurements. They do not declare improvement;
-  compare repeated snapshots under recorded, comparable conditions.
+  compare repeated snapshots under recorded, comparable conditions. The report
+  flags differing recorded conditions or available device identity values, and
+  app launch timing is one `am start -W` sample rather than a repeated benchmark.
+- `audit-permissions` reads requested dangerous permissions and ADB-reported
+  grants for Android user 0. Missing grant-state data is reported as unknown;
+  special access and permission history are outside its scope.
 - Metadata snapshots do not back up APKs, user data or device state.
+- Security observations are exact package identifier matches or, only when
+  `scan --analyze-sdk-signatures` is requested, static DEX package-string
+  matches. APK splits are copied to a temporary host directory for the scan;
+  ADB read access varies and the directory is temporary. A match is not proof
+  of SDK initialization, actual data collection, maliciousness or a safe
+  removal target. No runtime traffic analysis is performed. Sources and
+  confidence are included in scan JSON.
 
 ## Recovery
 

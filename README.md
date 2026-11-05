@@ -8,15 +8,18 @@ ADB, root, uninstall or disable operations.
 ## Python desktop toolkit
 
 Requirements: Python 3.10+ and Android SDK Platform Tools (`adb`). From the
-repository root, activate the existing environment and connect one authorized
-Android device with USB debugging enabled:
+repository root, install the Python toolkit and connect one authorized Android
+device with USB debugging enabled:
 
 ```sh
+bash scripts/install.sh
 source .venv/bin/activate
 python -m aegisdroid.main check
 python -m aegisdroid.main devices
 python -m aegisdroid.main scan
 python -m aegisdroid.main scan --device SERIAL --json scan.json
+python -m aegisdroid.main scan --device SERIAL --json scan.json --analyze-sdk-signatures
+python -m aegisdroid.main audit-permissions --device SERIAL
 ```
 
 The scanner reports device identity and installed package information available
@@ -26,6 +29,16 @@ OPPO and Realme. Unknown and uncertain packages are not eligible for disabling.
 The default rule file contains no removal allowlist entries, so packages must be
 reviewed and explicitly allowlisted before the disable command can proceed.
 
+Scan JSON can include evidence-backed exact package identifier observations for
+curated advertising, analytics and telemetry components. The opt-in
+`--analyze-sdk-signatures` option pulls readable installed APK splits into a
+temporary host directory and searches DEX strings for curated SDK package
+signatures. APK read access varies; a DEX match is not proof that an SDK was
+initialized or transmitted data, and no network/runtime behavior is inspected.
+Each observation includes a source, confidence and explanation. The scanner
+does not label unknown apps malicious. These observations never add packages to
+the removal allowlist and do not trigger device changes.
+
 The only package modification currently implemented is `pm disable-user` for
 an allowlisted, non-system, non-protected package. It asks you to type the exact
 `disable PACKAGE` phrase. The operation is per Android user and can be reversed
@@ -33,6 +46,12 @@ with `restore PACKAGE`, which asks for `enable PACKAGE`. ADB package-manager
 metadata snapshots are written under `backups/metadata/`; they do not include
 the APK or app data and cannot restore an uninstalled app. No operation runs
 automatically.
+
+`audit-permissions` reads Android's dangerous permission list and per-package
+`dumpsys package` grant states for user 0. It reports granted, denied and
+unknown states separately; missing dump entries are not treated as denied.
+The command is read-only and does not inspect special app access or permission
+history.
 
 ```sh
 python -m aegisdroid.main disable PACKAGE --device SERIAL
@@ -59,8 +78,10 @@ python -m aegisdroid.main compare-measurements before.json after.json --output c
 ```
 
 The comparison reports raw deltas only. It does not establish that a change
-improved performance. No device measurement has been run as part of this code
-change.
+improved performance. It marks whether recorded conditions and available device
+identity fields match; mismatches make the raw values less comparable. App launch
+timing is a single `am start -W` result and may include warm-start effects. No
+device measurement has been run as part of this code change.
 
 ## Android app
 
@@ -99,7 +120,9 @@ cd launcher/android
 APK: `launcher/android/app/build/outputs/apk/debug/app-debug.apk`.
 `QUERY_ALL_PACKAGES` is declared for inventory; app visibility and metadata vary
 by Android release and distribution policy. Permission details should be
-reviewed in Android Settings.
+reviewed in Android Settings. The Privacy screen can import the desktop scan's
+JSON report to show the package observations and their source metadata; it does
+not scan APK contents itself.
 
 ## Tests and documentation
 
@@ -108,7 +131,8 @@ PYTHONPATH=. .venv/bin/python -m pytest -q
 ```
 
 See [architecture](docs/architecture.md) and [safety policy](docs/safety.md).
-The implemented scanner, safety gate, state records, performance parsers and
-Android compilation have automated checks. Physical-device launcher behavior,
-real performance comparisons, OEM-specific rule coverage and permission
+The implemented scanner, evidence rules, optional static DEX signature scan,
+safety gate, state records, performance parsers and Android compilation have
+automated checks. Physical-device launcher behavior, device-specific APK read
+access, real performance comparisons, OEM-specific rule coverage and permission
 history coverage remain unverified or limited.

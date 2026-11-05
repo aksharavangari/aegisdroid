@@ -54,7 +54,6 @@ def test_android_locales_have_matching_string_resource_coverage():
     required = {
         "permission_granted",
         "permission_denied_status",
-        "permission_overview_summary",
         "sensitive_camera",
         "sensitive_microphone",
         "sensitive_location",
@@ -72,11 +71,53 @@ def test_android_locales_have_matching_string_resource_coverage():
         "sensitive_files_media",
         "sensitive_other",
         "permission_scope_body",
+        "security_scan_title",
+        "security_scan_scope",
+        "security_scan_no_findings",
+        "security_rules_unavailable",
+        "security_type_advertising_sdk",
+        "security_type_analytics_sdk",
+        "security_type_attribution_sdk",
+        "import_scan_report",
+        "invalid_scan_report",
+        "benchmark_conditions_differ",
+        "benchmark_device_context_differs",
+        "import_too_large",
     }
     for locale in resources:
         assert all(locale[key] for key in required)
     assert resources[0]["permission_granted"] != resources[1]["permission_granted"]
     assert resources[0]["permission_granted"] != resources[2]["permission_granted"]
+
+
+def test_android_locales_have_matching_security_plural_resources():
+    plural_resources = []
+    for locale in ("values", "values-te", "values-hi"):
+        root = ET.parse(ANDROID / "res" / locale / "plurals.xml").getroot()
+        plural_resources.append(
+            {
+                plural.get("name"): {
+                    item.get("quantity"): (item.text or "").strip()
+                    for item in plural.findall("item")
+                }
+                for plural in root.findall("plurals")
+            }
+        )
+    assert (
+        plural_resources[0].keys()
+        == plural_resources[1].keys()
+        == plural_resources[2].keys()
+    )
+    required = {
+        "permission_overview_summary",
+        "visible_app_count",
+        "security_scan_package_count",
+        "security_scan_observation_count",
+        "sdk_signature_scan_partial",
+    }
+    for locale in plural_resources:
+        assert all(locale[name].get("one") for name in required)
+        assert all(locale[name].get("other") for name in required)
 
 
 def test_android_inventory_filter_and_live_metrics_contracts_are_present():
@@ -138,3 +179,26 @@ def test_phone_navigation_search_and_filters_are_responsive_and_accessible():
     assert "addAppFilterControls(filters)" in source
     assert "updateFilterStyles()" in source
     assert "isFocusable = true" in source
+
+
+def test_android_can_import_read_only_desktop_scan_evidence():
+    source = (
+        ANDROID / "java" / "org" / "aegisdroid" / "app" / "MainActivity.kt"
+    ).read_text()
+    assert "pickScanCode" in source
+    assert "parseScanReport(text)" in source
+    assert "readSelectedJson(uri)" in source
+    assert "output.size() + count > 10 * 1024 * 1024" in source
+    assert 'report.optInt("schema_version", 0) != 1' in source
+    assert 'pkg.optJSONArray("privacy_indicators")' in source
+    assert 'finding.optString("source_url")' in source
+    assert 'finding.optJSONObject("translations")' in source
+    assert "text.length > 10 * 1024 * 1024" in source
+    assert 'packageInfo.optString("package").isBlank()' in source
+    assert "finding.optString(it).isBlank()" in source
+    assert (
+        'finding.optString("confidence") !in setOf("low", "medium", "high")' in source
+    )
+    assert "resources.configuration.locales[0].language" in source
+    assert "security_scan_scope" in source
+    assert "scanReport?.toString()" in source

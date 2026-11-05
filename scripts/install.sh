@@ -9,7 +9,7 @@ echo "  AegisDroid Installation"
 echo "========================================="
 
 # Determine project directory
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 echo "Project directory: $PROJECT_DIR"
 
 # Check Python version

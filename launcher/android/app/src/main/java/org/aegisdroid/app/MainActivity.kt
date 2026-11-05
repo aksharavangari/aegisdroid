@@ -23,6 +23,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import org.json.JSONObject
 import java.text.DateFormat
+import java.io.ByteArrayOutputStream
 import java.util.Date
 import java.util.Locale
 
@@ -46,6 +47,9 @@ class MainActivity : Activity() {
     private val pickHistoryCode = 7101
     private val pickBeforeCode = 7102
     private val pickAfterCode = 7103
+    private val pickScanCode = 7104
+    private var scanReport: JSONObject? = null
+    private var scanSource = ""
 
     override fun attachBaseContext(newBase: Context) {
         val selected = newBase.getSharedPreferences("aegis_settings", MODE_PRIVATE).getString("language", "system")
@@ -66,6 +70,8 @@ class MainActivity : Activity() {
         afterSnapshot = savedInstanceState?.getString("afterSnapshot")?.let { JSONObject(it) }
         historyJson = savedInstanceState?.getString("historyJson").orEmpty()
         historySource = savedInstanceState?.getString("historySource").orEmpty()
+        scanReport = savedInstanceState?.getString("scanReport")?.let { JSONObject(it) }
+        scanSource = savedInstanceState?.getString("scanSource").orEmpty()
         if (historyJson.isNotBlank()) importHistory(historyJson, historySource)
         refreshApps()
         render()
@@ -86,6 +92,8 @@ class MainActivity : Activity() {
         outState.putString("afterSnapshot", afterSnapshot?.toString())
         outState.putString("historyJson", historyJson)
         outState.putString("historySource", historySource)
+        outState.putString("scanReport", scanReport?.toString())
+        outState.putString("scanSource", scanSource)
         super.onSaveInstanceState(outState)
     }
 
@@ -429,7 +437,11 @@ class MainActivity : Activity() {
                 (appFilter == "all" || (appFilter == "system") == app.system) &&
                     (app.label.contains(query, true) || app.packageName.contains(query, true))
             }
-            count.text = getString(R.string.visible_app_count, filtered.size)
+            count.text = resources.getQuantityString(
+                R.plurals.visible_app_count,
+                filtered.size,
+                filtered.size,
+            )
             if (filtered.isEmpty()) {
                 list.addView(TextView(this).apply { text = getString(R.string.no_matching_apps); setPadding(dp(8), dp(20), dp(8), dp(20)) })
             } else filtered.forEach { app -> addInventoryRow(list, app) }
@@ -465,7 +477,11 @@ class MainActivity : Activity() {
                 (appFilter == "all" || (appFilter == "system") == app.system) &&
                 (app.label.contains(query, true) || app.packageName.contains(query, true))
             }
-            count.text = getString(R.string.visible_app_count, filtered.size)
+            count.text = resources.getQuantityString(
+                R.plurals.visible_app_count,
+                filtered.size,
+                filtered.size,
+            )
             if (filtered.isEmpty()) drawer.addView(TextView(this).apply {
                 text = getString(R.string.no_matching_apps); setPadding(dp(8), dp(20), dp(8), dp(20))
             }) else addAppGrid(filtered, drawer)
@@ -645,6 +661,123 @@ class MainActivity : Activity() {
             text = getString(R.string.open_usage_access_settings); isAllCaps = false
             setOnClickListener { openSettingsPage(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
         })
+        card(getString(R.string.security_scan_title), getString(R.string.security_scan_scope))
+        content.addView(Button(this).apply {
+            text = getString(R.string.import_scan_report)
+            isAllCaps = false
+            setOnClickListener { openJsonDocument(pickScanCode) }
+        }, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(12) })
+        renderSecurityScanReport()
+    }
+
+    private fun renderSecurityScanReport() {
+        val report = scanReport
+        if (report == null) {
+            card(getString(R.string.security_scan_empty), getString(R.string.security_scan_empty_body))
+            return
+        }
+        if (report.optString("intelligence_status", "loaded") != "loaded") {
+            card(getString(R.string.security_scan_empty), getString(R.string.security_rules_unavailable))
+            return
+        }
+        val device = report.optJSONObject("device") ?: JSONObject()
+        val packages = report.optJSONArray("packages") ?: org.json.JSONArray()
+        val observations = mutableListOf<Pair<String, JSONObject>>()
+        for (index in 0 until packages.length()) {
+            val pkg = packages.optJSONObject(index) ?: continue
+            val findings = pkg.optJSONArray("privacy_indicators") ?: continue
+            for (findingIndex in 0 until findings.length()) {
+                val finding = findings.optJSONObject(findingIndex) ?: continue
+                observations += pkg.optString("package") to finding
+            }
+        }
+        val packageCount = resources.getQuantityString(
+            R.plurals.security_scan_package_count,
+            packages.length(),
+            packages.length(),
+        )
+        val observationCount = resources.getQuantityString(
+            R.plurals.security_scan_observation_count,
+            observations.size,
+            observations.size,
+        )
+        card(
+            scanSource.ifBlank { getString(R.string.security_scan_title) },
+            "$packageCount · $observationCount\n" + getString(
+                R.string.security_scan_device,
+                device.optString("manufacturer", getString(R.string.unknown_value)),
+                device.optString("model", getString(R.string.unknown_value)),
+                device.optString("android_version", getString(R.string.unknown_value)),
+            ),
+        )
+        val hasSdkScanStatus = (0 until packages.length()).any { index ->
+            packages.optJSONObject(index)?.has("sdk_scan_status") == true
+        }
+        if (!hasSdkScanStatus) {
+            card(
+                getString(R.string.sdk_signature_scan_title),
+                getString(R.string.sdk_signature_scan_not_requested),
+            )
+        } else {
+            val incomplete = (0 until packages.length()).count { index ->
+                val status = packages.optJSONObject(index)?.optString("sdk_scan_status")
+                status != null && status != "complete"
+            }
+            if (incomplete > 0) {
+                card(
+                    getString(R.string.sdk_signature_scan_title),
+                    resources.getQuantityString(
+                        R.plurals.sdk_signature_scan_partial,
+                        incomplete,
+                        incomplete,
+                    ),
+                )
+            }
+        }
+        if (observations.isEmpty()) {
+            card(getString(R.string.security_scan_empty), getString(R.string.security_scan_no_findings))
+            return
+        }
+        observations.forEach { (packageName, finding) ->
+            val type = when (finding.optString("category")) {
+                "telemetry" -> getString(R.string.security_type_telemetry)
+                "advertising_service" -> getString(R.string.security_type_advertising_service)
+                "advertising_framework" -> getString(R.string.security_type_advertising_framework)
+                "advertising_sdk" -> getString(R.string.security_type_advertising_sdk)
+                "analytics_sdk" -> getString(R.string.security_type_analytics_sdk)
+                "attribution_sdk" -> getString(R.string.security_type_attribution_sdk)
+                else -> getString(R.string.security_type_other)
+            }
+            val confidence = when (finding.optString("confidence")) {
+                "low" -> getString(R.string.confidence_low)
+                "medium" -> getString(R.string.confidence_medium)
+                "high" -> getString(R.string.confidence_high)
+                else -> getString(R.string.unknown_value)
+            }
+            val evidence = getString(
+                R.string.security_finding_body,
+                type,
+                confidence,
+                localizedFindingText(finding, "explanation"),
+                finding.optString("source_name"),
+                finding.optString("source_url"),
+            )
+            card("${localizedFindingText(finding, "label")}\n$packageName", evidence)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun localizedFindingText(finding: JSONObject, field: String): String {
+        val language = if (Build.VERSION.SDK_INT >= 24) {
+            resources.configuration.locales[0].language
+        } else {
+            resources.configuration.locale.language
+        }
+        val translated = finding.optJSONObject("translations")
+            ?.optJSONObject(language)
+            ?.optString(field)
+            .orEmpty()
+        return translated.ifBlank { finding.optString(field) }
     }
 
     private fun openAppSettings(packageName: String) {
@@ -675,7 +808,13 @@ class MainActivity : Activity() {
     private fun summarizePermissions(report: List<AppPermissionInfo>): String {
         val granted = report.sumOf { app -> app.permissions.count { it.granted } }
         val denied = report.sumOf { app -> app.permissions.count { !it.granted } }
-        return getString(R.string.permission_overview_summary, report.size, granted, denied)
+        return resources.getQuantityString(
+            R.plurals.permission_overview_summary,
+            report.size,
+            report.size,
+            granted,
+            denied,
+        )
     }
 
     private fun permissionDisplayName(permission: String): String {
@@ -779,7 +918,7 @@ class MainActivity : Activity() {
             R.string.live_snapshot_values,
             captured,
             formatGib(memory.availMem),
-            if (Build.VERSION.SDK_INT >= 16) formatGib(memory.totalMem) else getString(R.string.not_available),
+            formatGib(memory.totalMem),
             formatGib(dataStats.availableBytes),
             formatGib(dataStats.totalBytes),
             Build.MANUFACTURER,
@@ -823,11 +962,23 @@ class MainActivity : Activity() {
         val beforeDisk = beforeDiskData.optLong("available_bytes")
         val afterDisk = afterDiskData.optLong("available_bytes")
         val launchDelta = launchDelta(before, after)
+        val beforeConditions = before.optString("conditions")
+        val afterConditions = after.optString("conditions")
+        val deviceFields = listOf("manufacturer", "model", "android_version", "sdk")
+        val deviceContextMatches = deviceFields.all { field ->
+            beforeDevice.optString(field) == afterDevice.optString(field)
+        }
         return buildString {
             append(getString(R.string.delta_ram, formatGib(afterRam - beforeRam))); append("\n")
             append(getString(R.string.delta_storage, formatGib(afterDisk - beforeDisk)))
             if (launchDelta != null) { append("\n"); append(getString(R.string.delta_launch, launchDelta)) }
             append("\n\n"); append(getString(R.string.raw_delta_warning))
+            if (beforeConditions.isBlank() || beforeConditions != afterConditions) {
+                append("\n\n"); append(getString(R.string.benchmark_conditions_differ))
+            }
+            if (!deviceContextMatches) {
+                append("\n\n"); append(getString(R.string.benchmark_device_context_differs))
+            }
         }
     }
 
@@ -851,17 +1002,39 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun readSelectedJson(uri: Uri): String {
+        val input = contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Could not read selected JSON file")
+        return input.use { stream ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                if (output.size() + count > 10 * 1024 * 1024) {
+                    throw IllegalArgumentException(getString(R.string.import_too_large))
+                }
+                output.write(buffer, 0, count)
+            }
+            String(output.toByteArray(), Charsets.UTF_8)
+        }
+    }
+
     @Deprecated("Uses the platform document picker for API 23 compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK || data?.data == null) return
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
         try {
-            val text = contentResolver.openInputStream(data.data!!)?.bufferedReader()?.use { it.readText() }
-                ?: throw IllegalStateException("Could not read selected JSON file")
+            val text = readSelectedJson(uri)
             when (requestCode) {
-                pickHistoryCode -> importHistory(text, displayName(data.data!!))
+                pickHistoryCode -> importHistory(text, displayName(uri))
                 pickBeforeCode -> beforeSnapshot = parseMeasurementSnapshot(text)
                 pickAfterCode -> afterSnapshot = parseMeasurementSnapshot(text)
+                pickScanCode -> {
+                    scanReport = parseScanReport(text)
+                    scanSource = displayName(uri)
+                }
                 else -> return
             }
             render()
@@ -906,6 +1079,49 @@ class MainActivity : Activity() {
             throw IllegalArgumentException(getString(R.string.invalid_measurement_file))
         }
         return snapshot
+    }
+
+    private fun parseScanReport(text: String): JSONObject {
+        if (text.length > 10 * 1024 * 1024) {
+            throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+        }
+        val report = JSONObject(text)
+        val device = report.optJSONObject("device")
+        val packages = report.optJSONArray("packages")
+        if (report.optInt("schema_version", 0) != 1 || device == null ||
+            device.optString("serial").isBlank() || packages == null ||
+            report.optString("intelligence_status", "loaded") !in setOf("loaded", "unavailable")) {
+            throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+        }
+        for (index in 0 until packages.length()) {
+            val packageInfo = packages.optJSONObject(index)
+            if (packageInfo == null || packageInfo.optString("package").isBlank()) {
+                throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+            }
+            val scanStatus = packageInfo.optString("sdk_scan_status", "")
+            if (scanStatus.isNotEmpty() && scanStatus !in setOf("complete", "partial", "unavailable")) {
+                throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+            }
+            val findings = packageInfo.optJSONArray("privacy_indicators")
+                ?: if (packageInfo.has("privacy_indicators")) {
+                    throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+                } else null
+            for (findingIndex in 0 until (findings?.length() ?: 0)) {
+                val finding = findings?.optJSONObject(findingIndex)
+                if (finding == null || listOf("category", "label", "confidence", "explanation", "source_name", "source_url")
+                        .any { finding.optString(it).isBlank() }) {
+                    throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+                }
+                if (finding.optString("confidence") !in setOf("low", "medium", "high")) {
+                    throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+                }
+                val sourceUrl = finding.optString("source_url")
+                if (!sourceUrl.startsWith("https://") && !sourceUrl.startsWith("http://")) {
+                    throw IllegalArgumentException(getString(R.string.invalid_scan_report))
+                }
+            }
+        }
+        return report
     }
 
     private fun displayName(uri: Uri): String {

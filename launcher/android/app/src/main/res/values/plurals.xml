@@ -1,10 +1,26 @@
 <resources>
     <plurals name="dashboard_app_count">
-        <item quantity="one">%1$d application visible to AegisDroid on this Android version</item>
-        <item quantity="other">%1$d applications visible to AegisDroid on this Android version</item>
+        <item quantity="one">%d application visible to AegisDroid on this Android version</item>
+        <item quantity="other">%d applications visible to AegisDroid on this Android version</item>
     </plurals>
-    <plurals name="permission_summary">
-        <item quantity="one">%1$d app currently has %2$d granted dangerous runtime permissions reported by PackageManager.</item>
-        <item quantity="other">%1$d apps currently have %2$d granted dangerous runtime permissions reported by PackageManager.</item>
+    <plurals name="security_scan_package_count">
+        <item quantity="one">%d installed package</item>
+        <item quantity="other">%d installed packages</item>
+    </plurals>
+    <plurals name="security_scan_observation_count">
+        <item quantity="one">%d evidence-backed observation</item>
+        <item quantity="other">%d evidence-backed observations</item>
+    </plurals>
+    <plurals name="sdk_signature_scan_partial">
+        <item quantity="one">APK DEX signatures were unavailable or only partially read for %d package. No-match results for this app are inconclusive.</item>
+        <item quantity="other">APK DEX signatures were unavailable or only partially read for %d packages. No-match results for those apps are inconclusive.</item>
+    </plurals>
+    <plurals name="permission_overview_summary">
+        <item quantity="one">%1$d app requests sensitive runtime permissions. Granted: %2$d · Not granted: %3$d.</item>
+        <item quantity="other">%1$d apps request sensitive runtime permissions. Granted: %2$d · Not granted: %3$d.</item>
+    </plurals>
+    <plurals name="visible_app_count">
+        <item quantity="one">%1$d application shown</item>
+        <item quantity="other">%1$d applications shown</item>
     </plurals>
 </resources>

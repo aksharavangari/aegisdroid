@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "description": "Exact package identifiers with review context. A match is not proof of maliciousness, active behavior, or safe removal.",
+  "privacy_signals": [
+    {
+      "package": "com.miui.analytics",
+      "category": "telemetry",
+      "label": "MIUI Analytics / AnalyticsCore",
+      "confidence": "medium",
+      "classification": "potentially_unnecessary",
+      "explanation": "A public static analysis report of an AnalyticsCore APK documents OneTrack event uploads and telemetry endpoints. This package-name match does not confirm the installed build, region-specific behavior, or whether it transmitted data on this device.",
+      "source_name": "Community static analysis of Xiaomi AnalyticsCore",
+      "source_url": "https://github.com/purainity/myron-hyperos-analysis/blob/main/report/AnalyticsCore.md",
+      "translations": {
+        "te": {
+          "label": "MIUI Analytics / AnalyticsCore",
+          "explanation": "AnalyticsCore APK పై బహిరంగ స్టాటిక్ విశ్లేషణ నివేదిక OneTrack ఈవెంట్ అప్‌లోడ్‌లు, టెలిమెట్రీ ఎండ్‌పాయింట్‌లను నమోదు చేస్తుంది. ఈ ప్యాకేజీ పేరు సరిపోలికతో ఇన్‌స్టాల్ చేసిన బిల్డ్, ప్రాంతానుసార ప్రవర్తన లేదా ఈ పరికరం నుంచి డేటా పంపబడిందని నిర్ధారించలేం."
+        },
+        "hi": {
+          "label": "MIUI Analytics / AnalyticsCore",
+          "explanation": "AnalyticsCore APK के सार्वजनिक स्थिर विश्लेषण में OneTrack इवेंट अपलोड और टेलीमेट्री एंडपॉइंट दर्ज हैं। यह पैकेज नाम मेल इंस्टॉल किए गए बिल्ड, क्षेत्र-विशिष्ट व्यवहार या इस डिवाइस से डेटा भेजे जाने की पुष्टि नहीं करता।"
+        }
+      }
+    },
+    {
+      "package": "com.miui.msa.global",
+      "category": "advertising_service",
+      "label": "MIUI System Ads (MSA)",
+      "confidence": "low",
+      "classification": "potentially_unnecessary",
+      "explanation": "A community-maintained package list identifies this package as MIUI System Ads. This is a package-name observation only; behavior and dependency risk vary by ROM. Review the device-specific impact before taking any action.",
+      "source_name": "Community-maintained Android package list",
+      "source_url": "https://github.com/9M2PJU/9M2PJU-POCO-F7",
+      "translations": {
+        "te": {
+          "label": "MIUI System Ads (MSA)",
+          "explanation": "ఒక కమ్యూనిటీ నిర్వహించే ప్యాకేజీ జాబితా దీనిని MIUI System Ads గా గుర్తిస్తుంది. ఇది ప్యాకేజీ పేరు ఆధారిత సూచన మాత్రమే; ROM ఆధారంగా ప్రవర్తన, ఆధారపడే భాగాల ప్రమాదం మారవచ్చు. ఏ చర్యకైనా ముందు పరికరంపై ప్రభావాన్ని సమీక్షించండి."
+        },
+        "hi": {
+          "label": "MIUI System Ads (MSA)",
+          "explanation": "एक समुदाय-रखरखाव वाली पैकेज सूची इसे MIUI System Ads के रूप में पहचानती है। यह केवल पैकेज नाम पर आधारित संकेत है; ROM के अनुसार व्यवहार और निर्भरता जोखिम बदल सकते हैं। कोई कार्रवाई करने से पहले डिवाइस पर प्रभाव की समीक्षा करें।"
+        }
+      }
+    },
+    {
+      "package": "com.google.android.adservices.api",
+      "category": "advertising_framework",
+      "label": "Android AdServices API",
+      "confidence": "high",
+      "classification": "known_oem",
+      "explanation": "AOSP documents this package as the APK component for Privacy Sandbox privacy-preserving APIs. It is ad-related platform infrastructure, not evidence that an app is a tracker or malicious.",
+      "source_name": "Android Open Source Project AdServices documentation",
+      "source_url": "https://source.android.com/docs/core/ota/modular-system/adservices",
+      "translations": {
+        "te": {
+          "label": "Android AdServices API",
+          "explanation": "AOSP ఈ APKని Privacy Sandbox గోప్యతను కాపాడే APIల భాగంగా వివరిస్తుంది. ఇది ప్రకటనలకు సంబంధించిన ప్లాట్‌ఫారమ్ మౌలిక సదుపాయం మాత్రమే; యాప్ ట్రాకర్ లేదా దుష్టమైనదని దీనితో నిర్ధారణ కాదు."
+        },
+        "hi": {
+          "label": "Android AdServices API",
+          "explanation": "AOSP इस APK को Privacy Sandbox की गोपनीयता-संरक्षक APIs के घटक के रूप में बताता है। यह विज्ञापन-संबंधी प्लेटफ़ॉर्म आधार है; इससे किसी ऐप के ट्रैकर या दुर्भावनापूर्ण होने का प्रमाण नहीं मिलता।"
+        }
+      }
+    }
+  ],
+  "oem_packages": [
+    {
+      "package": "com.samsung.android.bixby.agent",
+      "manufacturer": "samsung"
+    },
+    {
+      "package": "com.samsung.android.game.gamehome",
+      "manufacturer": "samsung"
+    },
+    {
+      "package": "com.samsung.android.app.spage",
+      "manufacturer": "samsung"
+    },
+    {
+      "package": "com.miui.analytics",
+      "manufacturer": "xiaomi"
+    },
+    {
+      "package": "com.miui.msa.global",
+      "manufacturer": "xiaomi"
+    },
+    {
+      "package": "com.miui.cleanmaster",
+      "manufacturer": "xiaomi"
+    },
+    {
+      "package": "com.oneplus.opbugreportlite",
+      "manufacturer": "oneplus"
+    },
+    {
+      "package": "com.oneplus.membership",
+      "manufacturer": "oneplus"
+    },
+    {
+      "package": "com.google.android.apps.tips",
+      "manufacturer": "google"
+    },
+    {
+      "package": "com.motorola.genie",
+      "manufacturer": "motorola"
+    },
+    {
+      "package": "com.vivo.easyshare",
+      "manufacturer": "vivo"
+    },
+    {
+      "package": "com.coloros.video",
+      "manufacturers": [
+        "oppo",
+        "realme"
+      ]
+    }
+  ],
+  "sdk_signatures": [
+    {
+      "signature_prefix": "com.google.android.gms.ads.",
+      "category": "advertising_sdk",
+      "label": "Google Mobile Ads SDK",
+      "confidence": "medium",
+      "explanation": "A matching class-package string in DEX indicates a reference associated with Google Mobile Ads SDK. It does not prove that ads are initialized, displayed, or that data is transmitted.",
+      "source_name": "Google Mobile Ads Android package reference",
+      "source_url": "https://developers.google.com/admob/android/reference/packages",
+      "translations": {
+        "te": {
+          "label": "Google Mobile Ads SDK సంతకం",
+          "explanation": "DEXలో సరిపోలిన క్లాస్-ప్యాకేజీ స్ట్రింగ్ Google Mobile Ads SDKతో సంబంధం ఉన్న సూచనను తెలియజేస్తుంది. ప్రకటనలు ప్రారంభమయ్యాయని, చూపబడ్డాయని లేదా డేటా పంపబడిందని ఇది నిరూపించదు."
+        },
+        "hi": {
+          "label": "Google Mobile Ads SDK हस्ताक्षर",
+          "explanation": "DEX में मिला क्लास-पैकेज स्ट्रिंग Google Mobile Ads SDK से जुड़ा संकेत है। यह विज्ञापन शुरू होने, दिखने या डेटा भेजे जाने का प्रमाण नहीं है।"
+        }
+      }
+    },
+    {
+      "signature_prefix": "com.google.firebase.analytics.",
+      "category": "analytics_sdk",
+      "label": "Firebase Analytics SDK",
+      "confidence": "medium",
+      "explanation": "A matching class-package string in DEX indicates a reference associated with Firebase Analytics. It does not prove collection is enabled or that data was transmitted.",
+      "source_name": "Firebase Android SDK release notes and package reference",
+      "source_url": "https://firebase.google.com/support/release-notes/android",
+      "translations": {
+        "te": {
+          "label": "Firebase Analytics SDK సంతకం",
+          "explanation": "DEXలో సరిపోలిన క్లాస్-ప్యాకేజీ స్ట్రింగ్ Firebase Analyticsతో సంబంధం ఉన్న సూచన. సేకరణ ప్రారంభించబడిందని లేదా డేటా పంపబడిందని ఇది నిరూపించదు."
+        },
+        "hi": {
+          "label": "Firebase Analytics SDK हस्ताक्षर",
+          "explanation": "DEX में मिला क्लास-पैकेज स्ट्रिंग Firebase Analytics से जुड़ा संकेत है। इससे संग्रह सक्रिय होने या डेटा भेजे जाने की पुष्टि नहीं होती।"
+        }
+      }
+    },
+    {
+      "signature_prefix": "com.appsflyer.",
+      "category": "attribution_sdk",
+      "label": "AppsFlyer attribution SDK",
+      "confidence": "medium",
+      "explanation": "A matching class-package string in DEX indicates a reference associated with the AppsFlyer Android SDK. It does not prove attribution collection is active or that data was transmitted.",
+      "source_name": "AppsFlyer Android SDK reference",
+      "source_url": "https://dev.appsflyer.com/hc/docs/android-sdk-reference",
+      "translations": {
+        "te": {
+          "label": "AppsFlyer ఆపాదన SDK",
+          "explanation": "DEXలో సరిపోలిన క్లాస్-ప్యాకేజీ స్ట్రింగ్ AppsFlyer Android SDKతో సంబంధం ఉన్న సూచన. ఆపాదన సేకరణ చురుకుగా ఉందని లేదా డేటా పంపబడిందని ఇది నిరూపించదు."
+        },
+        "hi": {
+          "label": "AppsFlyer एट्रिब्यूशन SDK",
+          "explanation": "DEX में मिला क्लास-पैकेज स्ट्रिंग AppsFlyer Android SDK से जुड़ा संकेत है। यह एट्रिब्यूशन संग्रह सक्रिय होने या डेटा भेजे जाने का प्रमाण नहीं है।"
+        }
+      }
+    },
+    {
+      "signature_prefix": "com.adjust.sdk.",
+      "category": "attribution_sdk",
+      "label": "Adjust SDK (legacy package namespace)",
+      "confidence": "low",
+      "explanation": "A matching class-package string in DEX indicates a reference to a legacy Adjust SDK namespace. Current SDK releases may use a changed namespace; this match does not prove that attribution is active or that data was transmitted.",
+      "source_name": "Adjust Android SDK migration documentation",
+      "source_url": "https://dev.adjust.com/en/sdk/migration/android/v4-to-v5/",
+      "translations": {
+        "te": {
+          "label": "Adjust SDK (పాత ప్యాకేజీ నేమ్‌స్పేస్)",
+          "explanation": "DEXలో సరిపోలిన క్లాస్-ప్యాకేజీ స్ట్రింగ్ పాత Adjust SDK నేమ్‌స్పేస్‌కు సూచన. కొత్త SDK సంచికలు వేరే నేమ్‌స్పేస్ వాడవచ్చు; ఆపాదన లేదా డేటా పంపకం చురుకుగా ఉందని ఇది నిరూపించదు."
+        },
+        "hi": {
+          "label": "Adjust SDK (पुराना पैकेज नेमस्पेस)",
+          "explanation": "DEX में मिला क्लास-पैकेज स्ट्रिंग पुराने Adjust SDK नेमस्पेस का संकेत है। नए SDK संस्करण अलग नेमस्पेस इस्तेमाल कर सकते हैं; यह एट्रिब्यूशन सक्रिय होने या डेटा भेजे जाने का प्रमाण नहीं है।"
+        }
+      }
+    },
+    {
+      "signature_prefix": "com.unity3d.ads.",
+      "category": "advertising_sdk",
+      "label": "Unity Ads SDK",
+      "confidence": "medium",
+      "explanation": "A matching DEX class-package string indicates a reference associated with the Unity Ads Android SDK. It does not prove that ads are initialized, displayed, or that data is transmitted.",
+      "source_name": "Unity Ads Android SDK package import documentation",
+      "source_url": "https://docs.unity.com/en-us/ads-android/4.20.0/sdk-integration/import-library",
+      "translations": {
+        "te": {
+          "label": "Unity Ads SDK సంతకం",
+          "explanation": "DEXలో సరిపోలిన క్లాస్-ప్యాకేజీ స్ట్రింగ్ Unity Ads Android SDKతో సంబంధం ఉన్న సూచన. ప్రకటనలు ప్రారంభించబడ్డాయని, చూపబడ్డాయని లేదా డేటా పంపబడిందని ఇది నిరూపించదు."
+        },
+        "hi": {
+          "label": "Unity Ads SDK हस्ताक्षर",
+          "explanation": "DEX में मिला क्लास-पैकेज स्ट्रिंग Unity Ads Android SDK से जुड़ा संकेत है। यह विज्ञापन शुरू होने, दिखने या डेटा भेजे जाने का प्रमाण नहीं है।"
+        }
+      }
+    }
+  ]
+}

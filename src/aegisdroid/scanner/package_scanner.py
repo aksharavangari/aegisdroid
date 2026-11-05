@@ -3,12 +3,20 @@
 import json
 import logging
 import re
+import tempfile
+import zipfile
 from pathlib import Path
+from typing import Any
 
 from aegisdroid.device.adb_manager import AdbManager, DeviceInfo
+from config.package_intelligence import PackageIntelligence
 from config.package_rules import PackageRulesManager, get_package_rules_manager
 
 logger = logging.getLogger(__name__)
+
+MAX_APK_BYTES = 150 * 1024 * 1024
+MAX_DEX_BYTES_PER_APK = 96 * 1024 * 1024
+MAX_DEX_ENTRY_BYTES = 64 * 1024 * 1024
 
 ESSENTIAL_PACKAGES = {
     "android",
@@ -21,24 +29,6 @@ ESSENTIAL_PACKAGES = {
     "com.android.providers.media",
     "com.android.packageinstaller",
     "com.google.android.packageinstaller",
-}
-OEM_RULES = {
-    "samsung": {
-        "com.samsung.android.bixby.agent",
-        "com.samsung.android.game.gamehome",
-        "com.samsung.android.app.spage",
-    },
-    "xiaomi": {"com.miui.analytics", "com.miui.msa.global", "com.miui.cleanmaster"},
-    "redmi": {"com.miui.analytics", "com.miui.msa.global", "com.miui.cleanmaster"},
-    "poco": {"com.miui.analytics", "com.miui.msa.global", "com.miui.cleanmaster"},
-    "oneplus": {"com.oneplus.opbugreportlite", "com.oneplus.membership"},
-    "google": {"com.google.android.apps.tips"},
-    "pixel": {"com.google.android.apps.tips"},
-    "motorola": {"com.motorola.genie"},
-    "vivo": {"com.vivo.easyshare"},
-    "iqoo": {"com.vivo.easyshare"},
-    "oppo": {"com.coloros.video"},
-    "realme": {"com.coloros.video"},
 }
 OEM_ALIASES = {
     "samsung": ("samsung",),
@@ -53,6 +43,21 @@ OEM_ALIASES = {
     "oppo": ("oppo",),
     "realme": ("realme",),
 }
+OEM_PREFIXES = (
+    "com.samsung.",
+    "com.sec.",
+    "com.miui.",
+    "com.xiaomi.",
+    "com.oneplus.",
+    "com.oplus.",
+    "com.google.",
+    "com.motorola.",
+    "com.vivo.",
+    "com.iqoo.",
+    "com.oppo.",
+    "com.coloros.",
+    "com.realme.",
+)
 
 
 class PackageScanError(RuntimeError):
@@ -67,6 +72,7 @@ class PackageScanner:
     ):
         self.adb = adb_manager
         self.rules_mgr = rules_mgr or get_package_rules_manager()
+        self.intelligence = PackageIntelligence()
 
     def _package_set(self, args: list[str]) -> set[str]:
         result = self.adb._run_adb(args)
@@ -164,28 +170,8 @@ class PackageScanner:
             return "essential_system"
         if not package.get("is_system", False):
             return "user_installed"
-        manufacturer_key = (manufacturer or "").lower()
-        aliases = next(
-            (values for key, values in OEM_ALIASES.items() if key in manufacturer_key),
-            (),
-        )
-        if any(name in OEM_RULES.get(alias, set()) for alias in aliases):
-            return "potentially_unnecessary"
         # OEM namespace is a useful attribution signal, not evidence that removal is safe.
-        oem_prefixes = (
-            "com.samsung.",
-            "com.miui.",
-            "com.xiaomi.",
-            "com.oneplus.",
-            "com.google.",
-            "com.motorola.",
-            "com.vivo.",
-            "com.iqoo.",
-            "com.oppo.",
-            "com.coloros.",
-            "com.realme.",
-        )
-        if name.startswith(oem_prefixes):
+        if name.startswith(OEM_PREFIXES):
             return "known_oem"
         return "unknown"
 
@@ -201,6 +187,14 @@ class PackageScanner:
         if name in ESSENTIAL_PACKAGES:
             return "essential_system"
 
+        if package.get("is_system", False):
+            for signal in self.intelligence.signals_for(name):
+                if signal.get("classification") in {
+                    "known_oem",
+                    "potentially_unnecessary",
+                }:
+                    return signal["classification"]
+
         manufacturer_key = (manufacturer or "").strip().lower()
         model_key = (model or "").strip().lower()
         # OEM product names can differ from Build.MANUFACTURER (for example Redmi/POCO
@@ -213,6 +207,9 @@ class PackageScanner:
             ):
                 aliases.add(brand)
                 aliases.update(variants)
+        owner = self.intelligence.oem_for(name)
+        if owner.intersection(aliases) and package.get("is_system", False):
+            return "known_oem"
         configured = {"remove": [], "keep": [], "uncertain": []}
         for alias in aliases:
             if alias:
@@ -244,9 +241,12 @@ class PackageScanner:
         return self.classify(package, manufacturer)
 
     def scan(
-        self, device: DeviceInfo | None = None, include_metadata: bool = True
+        self,
+        device: DeviceInfo | None = None,
+        include_metadata: bool = True,
+        analyze_sdk_signatures: bool = False,
     ) -> dict:
-        """Return JSON-serializable device and app inventory; metadata failures are nonfatal."""
+        """Return inventory; optional DEX scanning is static and non-destructive."""
         if device is None:
             devices = self.adb.detect_devices()
             authorized = [d for d in devices if d.is_connected]
@@ -277,12 +277,23 @@ class PackageScanner:
             item["category"] = self.classify_with_rules(
                 item, device.manufacturer, device.model
             )
+            item["privacy_indicators"] = self.intelligence.signals_for(item["package"])
+            if analyze_sdk_signatures:
+                signatures, status = self._scan_sdk_signatures(
+                    item["package"], device.serial
+                )
+                item["privacy_indicators"].extend(signatures)
+                item["sdk_scan_status"] = status
             item["removal_recommendation"] = (
                 "review_required"
                 if item["category"] == "potentially_unnecessary"
                 else "never_assume_safe"
             )
         return {
+            "schema_version": 1,
+            "intelligence_status": (
+                "loaded" if self.intelligence.load_error is None else "unavailable"
+            ),
             "device": {
                 "serial": device.serial,
                 "manufacturer": device.manufacturer,
@@ -295,6 +306,103 @@ class PackageScanner:
             },
             "packages": packages,
         }
+
+    def _scan_sdk_signatures(
+        self, package_name: str, device_serial: str
+    ) -> tuple[list[dict[str, Any]], str]:
+        """Inspect readable APK DEX files from temporary host copies only."""
+        if not re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+", package_name):
+            return [], "unavailable"
+        if self.intelligence.load_error is not None:
+            return [], "unavailable"
+        result = self.adb._run_adb(
+            ["-s", device_serial, "shell", "pm", "path", package_name]
+        )
+        if not result.success:
+            return [], "unavailable"
+        apk_paths = [
+            line.removeprefix("package:").strip()
+            for line in result.output.splitlines()
+            if line.startswith("package:")
+        ]
+        if not apk_paths:
+            return [], "unavailable"
+
+        findings: dict[tuple[str, str], dict[str, Any]] = {}
+        incomplete = False
+        with tempfile.TemporaryDirectory(prefix="aegisdroid-apk-scan-") as temp_dir:
+            for index, remote_path in enumerate(apk_paths):
+                if (
+                    not remote_path.startswith(
+                        ("/data/app/", "/system/", "/product/", "/vendor/")
+                    )
+                    or ".." in Path(remote_path).parts
+                    or any(char.isspace() for char in remote_path)
+                ):
+                    incomplete = True
+                    continue
+                # Check the remote size before pulling an APK. Android's toybox stat
+                # supports this format on current Android releases; if unavailable,
+                # leave the scan partial instead of downloading an unbounded file.
+                size_result = self.adb._run_adb(
+                    ["-s", device_serial, "shell", "stat", "-c", "%s", remote_path]
+                )
+                if not size_result.success or not re.fullmatch(
+                    r"\s*\d+\s*", size_result.output
+                ):
+                    incomplete = True
+                    logger.info("Could not determine APK size for %s", package_name)
+                    continue
+                if int(size_result.output.strip()) > MAX_APK_BYTES:
+                    incomplete = True
+                    logger.info(
+                        "APK split exceeds the scan size limit for %s", package_name
+                    )
+                    continue
+                local_path = Path(temp_dir) / f"split-{index}.apk"
+                pulled = self.adb._run_adb(
+                    ["-s", device_serial, "pull", remote_path, str(local_path)]
+                )
+                if not pulled.success or not local_path.is_file():
+                    incomplete = True
+                    logger.info("Could not read APK split for %s", package_name)
+                    continue
+                if local_path.stat().st_size > MAX_APK_BYTES:
+                    incomplete = True
+                    continue
+                try:
+                    with zipfile.ZipFile(local_path) as apk:
+                        dex_files = [
+                            info
+                            for info in apk.infolist()
+                            if re.fullmatch(r"classes(?:\d+)?\.dex", info.filename)
+                        ]
+                        dex_total = sum(info.file_size for info in dex_files)
+                        if dex_total > MAX_DEX_BYTES_PER_APK or any(
+                            info.file_size > MAX_DEX_ENTRY_BYTES for info in dex_files
+                        ):
+                            incomplete = True
+                            logger.info(
+                                "DEX payload exceeds scan limits for %s", package_name
+                            )
+                            continue
+                        for dex_info in dex_files:
+                            for finding in self.intelligence.signatures_in(
+                                apk.read(dex_info)
+                            ):
+                                key = (
+                                    finding["category"],
+                                    finding["signature_prefix"],
+                                )
+                                findings[key] = {
+                                    **finding,
+                                    "evidence_type": "DEX class-package string match",
+                                }
+                except (OSError, zipfile.BadZipFile, RuntimeError):
+                    incomplete = True
+                    logger.info("Could not inspect APK split for %s", package_name)
+        status = "partial" if incomplete else "complete"
+        return list(findings.values()), status
 
     @staticmethod
     def export_json(scan: dict, destination: str | Path) -> None:

@@ -4,10 +4,10 @@
 
 set -e
 
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 # Activate virtual environment
 source "$PROJECT_DIR/.venv/bin/activate"
 
 # Run the CLI
-exec typer run src/aegisdroid/main.py "$@"
+exec "$PROJECT_DIR/.venv/bin/python" -m aegisdroid.main "$@"

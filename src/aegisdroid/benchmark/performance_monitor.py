@@ -141,31 +141,84 @@ class PerformanceMonitor:
 
     @staticmethod
     def compare_snapshots(before: dict, after: dict) -> dict:
-        if before.get("device", {}).get("serial") != after.get("device", {}).get(
-            "serial"
-        ):
+        if not isinstance(before, dict) or not isinstance(after, dict):
+            raise TypeError("Snapshots must be JSON objects")
+        before_device = before.get("device")
+        after_device = after.get("device")
+        if not isinstance(before_device, dict) or not isinstance(after_device, dict):
+            raise TypeError("Snapshots must include device information")
+        before_serial = before_device.get("serial")
+        after_serial = after_device.get("serial")
+        if not isinstance(before_serial, str) or not before_serial.strip():
+            raise ValueError("Snapshots must include a device serial")
+        if before_serial != after_serial:
             raise ValueError("Snapshots must be from the same device serial")
+        identity_fields = ("manufacturer", "model", "android_version", "sdk")
+        device_identity_match = all(
+            before_device[field] == after_device[field]
+            for field in identity_fields
+            if field in before_device and field in after_device
+        )
         deltas = {}
         for group in ("ram_bytes", "storage_bytes"):
+            first_values = before.get(group)
+            second_values = after.get(group)
+            if not isinstance(first_values, dict) or not isinstance(
+                second_values, dict
+            ):
+                raise TypeError(f"Snapshots must include {group} measurements")
+            if any(
+                not isinstance(value, int) or isinstance(value, bool)
+                for value in (*first_values.values(), *second_values.values())
+            ):
+                raise ValueError(f"{group} measurements must be integer byte values")
+            shared_keys = first_values.keys() & second_values.keys()
+            if not shared_keys:
+                raise ValueError(f"Snapshots have no comparable {group} values")
             deltas[group] = {
-                key: after[group][key] - value
-                for key, value in before.get(group, {}).items()
-                if key in after.get(group, {})
+                key: second_values[key] - first_values[key] for key in shared_keys
             }
-        if "app_launch" in before and "app_launch" in after:
-            first, second = before["app_launch"], after["app_launch"]
-            if first.get("package") != second.get("package"):
+        first = before.get("app_launch")
+        second = after.get("app_launch")
+        if first is not None and second is not None:
+            if not isinstance(first, dict) or not isinstance(second, dict):
+                raise ValueError("App launch measurements must be objects")
+            first_package, second_package = first.get("package"), second.get("package")
+            if not isinstance(first_package, str) or not first_package.strip():
+                raise ValueError("App launch measurements must name a package")
+            if first_package != second_package:
                 raise ValueError("App launch measurements must use the same package")
+            first_timings = first.get("timings_ms")
+            second_timings = second.get("timings_ms")
+            if not isinstance(first_timings, dict) or not isinstance(
+                second_timings, dict
+            ):
+                raise ValueError("App launch timings must be objects")
+            if any(
+                not isinstance(value, int) or isinstance(value, bool)
+                for value in (*first_timings.values(), *second_timings.values())
+            ):
+                raise ValueError("App launch timings must be integer milliseconds")
+            shared_timings = first_timings.keys() & second_timings.keys()
+            if not shared_timings:
+                raise ValueError("App launch snapshots have no comparable timings")
             deltas["app_launch_ms"] = {
-                key: second["timings_ms"][key] - value
-                for key, value in first["timings_ms"].items()
-                if key in second["timings_ms"]
+                key: second_timings[key] - first_timings[key] for key in shared_timings
             }
+        before_conditions = before.get("conditions")
+        after_conditions = after.get("conditions")
+        conditions_match = (
+            isinstance(before_conditions, str)
+            and bool(before_conditions.strip())
+            and before_conditions == after_conditions
+        )
         return {
             "schema_version": 1,
             "before": before,
             "after": after,
             "deltas_after_minus_before": deltas,
+            "conditions_match": conditions_match,
+            "device_identity_match": device_identity_match,
             "interpretation": "Raw differences only; no performance improvement is inferred.",
         }
 

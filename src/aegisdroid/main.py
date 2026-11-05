@@ -6,6 +6,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from aegisdroid.auditor.privacy_auditor import PrivacyAuditor
 from aegisdroid.backup.state_manager import StateManager
 from aegisdroid.benchmark.performance_monitor import PerformanceMonitor
 from aegisdroid.debloater.package_remover import PackageRemover
@@ -167,6 +168,11 @@ def scan(
     no_metadata: bool = typer.Option(
         False, "--no-metadata", help="Skip slower per-package metadata queries"
     ),
+    analyze_sdk_signatures: bool = typer.Option(
+        False,
+        "--analyze-sdk-signatures",
+        help="Optionally pull readable APKs and inspect DEX package signatures",
+    ),
 ):
     """Scan installed packages and classify them conservatively."""
     try:
@@ -178,25 +184,39 @@ def scan(
             if found is None:
                 raise PackageScanError(f"Device {device} is not listed by ADB.")
             selected = found
-        result = scanner.scan(device=selected, include_metadata=not no_metadata)
+        result = scanner.scan(
+            device=selected,
+            include_metadata=not no_metadata,
+            analyze_sdk_signatures=analyze_sdk_signatures,
+        )
         table = Table(
             title=f"Installed packages — {result['device']['manufacturer']} {result['device']['model']}"
         )
         table.add_column("Package", style="cyan")
         table.add_column("Type", style="magenta")
         table.add_column("Category", style="yellow")
+        table.add_column("Evidence-backed package observations", style="cyan")
         table.add_column("Version", style="green")
         for item in result["packages"]:
             table.add_row(
                 item["package"],
                 item["install_type"],
                 item["category"],
+                ", ".join(
+                    f"{finding['label']} [{finding['confidence']}]"
+                    for finding in item.get("privacy_indicators", [])
+                )
+                or "—",
                 str(item.get("versionName", "—")),
             )
         console.print(table)
         console.print(
-            f"Scanned {len(result['packages'])} packages. Unknown and OEM packages are not marked safe to remove."
+            f"Scanned {len(result['packages'])} packages. Package-ID and static DEX matches are not proof of active behavior or maliciousness; network traffic is not inspected. Unknown and OEM packages are not marked safe to remove."
         )
+        if result["intelligence_status"] != "loaded":
+            console.print(
+                "Package intelligence rules were unavailable; no evidence-based observations were produced."
+            )
         if json_out:
             scanner.export_json(result, json_out)
             console.print(f"JSON scan written to {json_out}")
@@ -220,6 +240,45 @@ def _select_authorized_device(adb: AdbManager, serial: str | None) -> DeviceInfo
             "Multiple authorized devices are connected; specify --device SERIAL."
         )
     return candidates[0]
+
+
+@app.command("audit-permissions")
+def audit_permissions(
+    device: str = typer.Option(None, "--device", help="ADB device serial"),
+    include_system: bool = typer.Option(
+        False, "--include-system", help="Include system packages in the audit"
+    ),
+):
+    """Read requested dangerous permission grant states through ADB."""
+    try:
+        adb = AdbManager()
+        selected = _select_authorized_device(adb, device)
+        auditor = PrivacyAuditor(adb)
+        packages = auditor.audit_all_packages_privacy(
+            include_system=include_system, device_serial=selected.serial
+        )
+        table = Table(title="Requested Dangerous Permissions (Android user 0)")
+        table.add_column("Package", style="cyan")
+        table.add_column("Granted", style="green")
+        table.add_column("Denied", style="yellow")
+        table.add_column("Unknown", style="magenta")
+        table.add_column("Audit", style="red")
+        for item in packages:
+            table.add_row(
+                item["package"],
+                ", ".join(item["granted_permissions"]) or "—",
+                ", ".join(item["denied_permissions"]) or "—",
+                ", ".join(item["unknown_permissions"]) or "—",
+                item["audit_status"],
+            )
+        console.print(table)
+        console.print(
+            "Only requested permissions Android classified as dangerous are included. "
+            "Missing grant-state lines are reported as unknown; special app access and "
+            "permission history are not inspected."
+        )
+    except (AdbNotFoundError, AdbCommandError, RuntimeError, ValueError) as error:
+        console.print(f"Permission audit failed: {error}")
 
 
 @app.command()
@@ -310,7 +369,7 @@ def compare_measurements(
             with open(output, "w", encoding="utf-8") as stream:
                 stream.write(rendered)
         console.print(rendered)
-    except (OSError, json.JSONDecodeError, KeyError, ValueError) as e:
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
         console.print(f"Comparison failed: {e}")
 
 
