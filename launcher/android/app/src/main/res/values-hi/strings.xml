@@ -47,4 +47,45 @@
     <string name="security_type_advertising_sdk">विज्ञापन SDK हस्ताक्षर</string>
     <string name="security_type_analytics_sdk">एनालिटिक्स SDK हस्ताक्षर</string>
     <string name="security_type_attribution_sdk">एट्रिब्यूशन SDK हस्ताक्षर</string>
-<string name="benchmark_conditions_differ">दर्ज की गई परीक्षण स्थितियाँ अलग हैं या उपलब्ध नहीं; कच्चे अंतर तुलनीय नहीं हो सकते।</string><string name="benchmark_device_context_differs">डिवाइस मॉडल या Android संस्करण का विवरण अलग है; कच्चे अंतर तुलनीय नहीं हो सकते।</string><string name="import_too_large">चुनी गई JSON फ़ाइल 10 MiB आयात सीमा से बड़ी है।</string></resources>
+<string name="benchmark_conditions_differ">दर्ज की गई परीक्षण स्थितियाँ अलग हैं या उपलब्ध नहीं; कच्चे अंतर तुलनीय नहीं हो सकते।</string><string name="benchmark_device_context_differs">डिवाइस मॉडल या Android संस्करण का विवरण अलग है; कच्चे अंतर तुलनीय नहीं हो सकते।</string><string name="import_too_large">चुनी गई JSON फ़ाइल 10 MiB आयात सीमा से बड़ी है।</string>
+    <string name="ad_blocking_title">विज्ञापन अवरोधन</string>
+    <string name="ad_blocking_protection">विज्ञापन और ट्रैकर अवरोधन</string>
+    <string name="ad_blocking_protection_off">सुरक्षा बंद है</string>
+    <string name="ad_blocking_protection_on">सुरक्षा चालू है</string>
+    <string name="ad_blocking_enable_vpn">सभी ऐप्स में विज्ञापन अवरोधित करने के लिए VPN चालू करें</string>
+    <string name="ad_blocking_vpn_permission">VPN अनुमति आवश्यक</string>
+    <string name="ad_blocking_vpn_permission_body">विज्ञापन/ट्रैकर डोमेन को फ़िल्टर करने के लिए AegisDroid को VPN अनुमति चाहिए। यह केवल आपके डिवाइस पर स्थानीय VPN बनाता है - कोई ट्रैफिक आपके डिवाइस से बाहर नहीं जाता।</string>
+    <string name="ad_blocking_grant_vpn">VPN अनुमति दें</string>
+    <string name="ad_blocking_vpn_connected">VPN कनेक्टेड है</string>
+    <string name="ad_blocking_vpn_disconnected">VPN डिस्कनेक्टेड है</string>
+    <string name="ad_blocking_vpn_connecting">कनेक्ट हो रहा है...</string>
+    <string name="ad_blocking_blocked">अवरोधित</string>
+    <string name="ad_blocking_allowed">अनुमत</string>
+    <string name="ad_blocking_total_blocked">कुल अवरोधित</string>
+    <string name="ad_blocking_total_allowed">कुल अनुमत</string>
+    <string name="ad_blocking_recently_blocked">हाल ही में अवरोधित</string>
+    <string name="ad_blocking_recently_allowed">हाल ही में अनुमत</string>
+    <string name="ad_blocking_no_blocks">अभी तक कोई डोमेन अवरोधित नहीं हुआ।</string>
+    <string name="ad_blocking_no_allows">अभी तक कोई डोमेन अनुमत नहीं हुआ।</string>
+    <string name="ad_blocking_blocklist">ब्लॉकलिस्ट</string>
+    <string name="ad_blocking_allowlist">अनुमत सूची</string>
+    <string name="ad_blocking_add_domain">डोमेन जोड़ें</string>
+    <string name="ad_blocking_domain_hint">example.com</string>
+    <string name="ad_blocking_added_to_blocklist">ब्लॉकलिस्ट में जोड़ा गया</string>
+    <string name="ad_blocking_added_to_allowlist">अनुमत सूची में जोड़ा गया</string>
+    <string name="ad_blocking_removed">हटा दिया गया</string>
+    <string name="ad_blocking_clear_logs">लॉग साफ़ करें</string>
+    <string name="ad_blocking_limitations_title">सीमाएं</string>
+    <string name="ad_blocking_limitations">DNS फ़िल्टरिंग सभी पॉप-अप या इन-ऐप विज्ञापनों को नहीं रोक सकती। पहले-पक्ष के विज्ञापन, हार्डकोड किए गए IP पते, एन्क्रिप्टेड DNS (DoH/DoT), और साझा सामग्री डोमेन से आने वाले विज्ञापन फ़िल्टरिंग से बच सकते हैं। YouTube विज्ञापन ब्लॉक नहीं किए जाते (YouTube संगतता बनी रहती है)। यह HTTPS ट्रैफ़िक को इंटरसेप्ट नहीं करता, ब्राउज़िंग सामग्री की जांच नहीं करता, और प्रमाणपत्र स्थापित नहीं करता।</string>
+    <string name="ad_blocking_list_updated">सूची अपडेट की गई</string>
+    <string name="ad_blocking_never_block_essential">आवश्यक डोमेन (google.com, android.com आदि) कभी अवरोधित नहीं किए जाएंगे।</string>
+    <string name="ad_blocking_doh_title">एनक्रिप्टेड DNS (DoH/DoT) ब्लॉकिंग</string>
+    <string name="ad_blocking_doh_description">ज्ञात DoH/DoT रेज़ॉल्वर IP पतों को ब्लॉक करता है। एनक्रिप्टेड DNS ट्रैफ़िक की जांच नहीं करता। ज्ञात रेज़ॉल्वर IP पतों को ब्लॉक किया जाता है; अन्य एनक्रिप्टेड DNS ट्रैफ़िक पास होता है।</string>
+    <string name="ad_blocking_doh_blocking_on">DoH ब्लॉकिंग चालू है</string>
+    <string name="ad_blocking_doh_blocking_off">DoH ब्लॉकिंग बंद है</string>
+    <string name="ad_blocking_add_to_blocklist">ब्लॉकलिस्ट में जोड़ें</string>
+    <string name="ad_blocking_add_to_allowlist">अनुमत सूची में जोड़ें</string>
+    <string name="ad_blocking_add">जोड़ें</string>
+    <string name="ad_blocking_added">जोड़ा गया</string>
+    <string name="ad_blocking_cancel">रद्द करें</string>
+</resources>

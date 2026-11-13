@@ -146,7 +146,16 @@ def test_permission_overview_reports_granted_and_denied_sensitive_permissions_wi
         node.get(ANDROID_NS + "name") for node in manifest.findall("uses-permission")
     }
 
-    assert permission_names == {"android.permission.QUERY_ALL_PACKAGES"}
+    # Includes package visibility + VPN/ad-blocking and notification-listener support permissions.
+    # No dangerous runtime permissions are required for permission overview functionality.
+    assert permission_names == {
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.WAKE_LOCK",
+    }
     assert "PackageManager.GET_PERMISSIONS" in source
     assert "packageManager.getPermissionInfo(permission, 0)" in source
     assert "packageManager.checkPermission(permission, info.packageName)" in source

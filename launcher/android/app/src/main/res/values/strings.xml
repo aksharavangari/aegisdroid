@@ -46,4 +46,45 @@ Evidence: %4$s
     <string name="security_type_advertising_sdk">Advertising SDK signature</string>
     <string name="security_type_analytics_sdk">Analytics SDK signature</string>
     <string name="security_type_attribution_sdk">Attribution SDK signature</string>
-<string name="benchmark_conditions_differ">Recorded test conditions differ or are missing; raw deltas may not be comparable.</string><string name="benchmark_device_context_differs">Device model or Android version details differ; raw deltas may not be comparable.</string><string name="import_too_large">The selected JSON file exceeds the 10 MiB import limit.</string></resources>
+<string name="benchmark_conditions_differ">Recorded test conditions differ or are missing; raw deltas may not be comparable.</string><string name="benchmark_device_context_differs">Device model or Android version details differ; raw deltas may not be comparable.</string><string name="import_too_large">The selected JSON file exceeds the 10 MiB import limit.</string>
+    <string name="ad_blocking_title">Ad Blocking</string>
+    <string name="ad_blocking_protection">Ad &amp; Tracker Blocking</string>
+    <string name="ad_blocking_protection_off">Protection OFF</string>
+    <string name="ad_blocking_protection_on">Protection ON</string>
+    <string name="ad_blocking_enable_vpn">Enable VPN to block ads across all apps</string>
+    <string name="ad_blocking_vpn_permission">VPN Permission Required</string>
+    <string name="ad_blocking_vpn_permission_body">AegisDroid needs VPN permission to filter DNS requests and block ad/tracker domains system-wide. This creates a local VPN on your device only - no traffic leaves your device.</string>
+    <string name="ad_blocking_grant_vpn">Grant VPN Permission</string>
+    <string name="ad_blocking_vpn_connected">VPN Connected</string>
+    <string name="ad_blocking_vpn_disconnected">VPN Disconnected</string>
+    <string name="ad_blocking_vpn_connecting">Connecting...</string>
+    <string name="ad_blocking_blocked">Blocked</string>
+    <string name="ad_blocking_allowed">Allowed</string>
+    <string name="ad_blocking_total_blocked">Total Blocked</string>
+    <string name="ad_blocking_total_allowed">Total Allowed</string>
+    <string name="ad_blocking_recently_blocked">Recently Blocked</string>
+    <string name="ad_blocking_recently_allowed">Recently Allowed</string>
+    <string name="ad_blocking_no_blocks">No domains blocked yet.</string>
+    <string name="ad_blocking_no_allows">No domains allowed yet.</string>
+    <string name="ad_blocking_blocklist">Blocklist</string>
+    <string name="ad_blocking_allowlist">Allowlist</string>
+    <string name="ad_blocking_add_domain">Add Domain</string>
+    <string name="ad_blocking_domain_hint">example.com</string>
+    <string name="ad_blocking_added_to_blocklist">Added to blocklist</string>
+    <string name="ad_blocking_added_to_allowlist">Added to allowlist</string>
+    <string name="ad_blocking_removed">Removed</string>
+    <string name="ad_blocking_clear_logs">Clear Logs</string>
+    <string name="ad_blocking_limitations_title">Limitations</string>
+    <string name="ad_blocking_limitations">DNS filtering cannot block all pop-up or in-app ads. First-party ads, hardcoded IP addresses, encrypted DNS (DoH/DoT), and ads served from shared content domains may bypass filtering. YouTube ads are not blocked (YouTube compatibility is preserved). This does not intercept HTTPS traffic, inspect browsing content, or install certificates.</string>
+    <string name="ad_blocking_list_updated">List Updated</string>
+    <string name="ad_blocking_never_block_essential">Essential domains (google.com, android.com, etc.) are never blocked.</string>
+    <string name="ad_blocking_doh_title">DNS-over-HTTPS/TLS Blocking</string>
+    <string name="ad_blocking_doh_description">Blocks known DoH/DoT resolver IP addresses to prevent DNS bypass. Does not inspect encrypted DNS traffic. Known resolver IP addresses are blocked; other encrypted DNS traffic passes through.</string>
+    <string name="ad_blocking_doh_blocking_on">DoH Blocking ON</string>
+    <string name="ad_blocking_doh_blocking_off">DoH Blocking OFF</string>
+    <string name="ad_blocking_add_to_blocklist">Add to Blocklist</string>
+    <string name="ad_blocking_add_to_allowlist">Add to Allowlist</string>
+    <string name="ad_blocking_add">Add</string>
+    <string name="ad_blocking_added">Added</string>
+    <string name="ad_blocking_cancel">Cancel</string>
+</resources>

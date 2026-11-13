@@ -47,4 +47,45 @@
     <string name="security_type_advertising_sdk">ప్రకటన SDK సంతకం</string>
     <string name="security_type_analytics_sdk">విశ్లేషణ SDK సంతకం</string>
     <string name="security_type_attribution_sdk">ఆట్రిబ్యూషన్ SDK సంతకం</string>
-<string name="benchmark_conditions_differ">నమోదు చేసిన పరీక్షా పరిస్థితులు వేరుగా ఉన్నాయి లేదా లేవు; ముడి తేడాలు పోల్చదగినవి కాకపోవచ్చు.</string><string name="benchmark_device_context_differs">పరికర మోడల్ లేదా Android సంస్కరణ వివరాలు వేరుగా ఉన్నాయి; ముడి తేడాలు పోల్చదగినవి కాకపోవచ్చు.</string><string name="import_too_large">ఎంచుకున్న JSON ఫైల్ 10 MiB దిగుమతి పరిమితిని మించింది.</string></resources>
+<string name="benchmark_conditions_differ">నమోదు చేసిన పరీక్షా పరిస్థితులు వేరుగా ఉన్నాయి లేదా లేవు; ముడి తేడాలు పోల్చదగినవి కాకపోవచ్చు.</string><string name="benchmark_device_context_differs">పరికర మోడల్ లేదా Android సంస్కరణ వివరాలు వేరుగా ఉన్నాయి; ముడి తేడాలు పోల్చదగినవి కాకపోవచ్చు.</string><string name="import_too_large">ఎంచుకున్న JSON ఫైల్ 10 MiB దిగుమతి పరిమితిని మించింది.</string>
+    <string name="ad_blocking_title">అడ్ బ్లాకింగ్</string>
+    <string name="ad_blocking_protection">అడ్ మరియు ట్రాకర్ బ్లాకింగ్</string>
+    <string name="ad_blocking_protection_off">బ్లాకింగ్ OFF</string>
+    <string name="ad_blocking_protection_on">బ్లాకింగ్ ON</string>
+    <string name="ad_blocking_enable_vpn">అన్ని యాప్‌లలో అడ్లను బ్లాక్ చేయడానికి VPNను ఎనేబుల్ చేయండి</string>
+    <string name="ad_blocking_vpn_permission">VPN అనుమతి అవసరం</string>
+    <string name="ad_blocking_vpn_permission_body">అడ్/ట్రాకర్ డొమైన్‌లను ఫిల్టర్ చేయడానికి AegisDroid కి VPN అనుమతి అవసరం. ఇది మీ పరికరంలోనే స్థానిక VPNని సృష్టిస్తుంది - ట్రాఫిక్ ఎక్కడికీ తరలించబడదు.</string>
+    <string name="ad_blocking_grant_vpn">VPN అనుమతి ఇవ్వండి</string>
+    <string name="ad_blocking_vpn_connected">VPN అనుసంధానించబడినది</string>
+    <string name="ad_blocking_vpn_disconnected">VPN విరిగినది</string>
+    <string name="ad_blocking_vpn_connecting">అనుసంధానిస్తోంది...</string>
+    <string name="ad_blocking_blocked">బ్లాక్ చేయబడినవి</string>
+    <string name="ad_blocking_allowed">అనుమతించబడినవి</string>
+    <string name="ad_blocking_total_blocked">మొత్తం బ్లాక్ చేయబడినవి</string>
+    <string name="ad_blocking_total_allowed">మొత్తం అనుమతించబడినవి</string>
+    <string name="ad_blocking_recently_blocked">ఇటీవల బ్లాక్ చేయబడినవి</string>
+    <string name="ad_blocking_recently_allowed">ఇటీవల అనుమతించబడినవి</string>
+    <string name="ad_blocking_no_blocks">ఇంకా ఏ డొమైన్‌లు బ్లాక్ కాలేదు.</string>
+    <string name="ad_blocking_no_allows">ఇంకా ఏ డొమైన్‌లు అనుమతించబడలేదు.</string>
+    <string name="ad_blocking_blocklist">బ్లాక్‌లিস্ট్</string>
+    <string name="ad_blocking_allowlist">అనుమతి లిస్ట్</string>
+    <string name="ad_blocking_add_domain">డొమైన్ జోడించండి</string>
+    <string name="ad_blocking_domain_hint">example.com</string>
+    <string name="ad_blocking_added_to_blocklist">బ్లాక్‌లిస్ట్‌కు జోడించబడింది</string>
+    <string name="ad_blocking_added_to_allowlist">అనుమతి లిస్ట్‌కు జోడించబడినది</string>
+    <string name="ad_blocking_removed">తొలగించబడినది</string>
+    <string name="ad_blocking_clear_logs">లాగ్‌లను తొలగించండి</string>
+    <string name="ad_blocking_limitations_title">పరిమితులు</string>
+    <string name="ad_blocking_limitations">DNS ఫిల్టరింగ్ అన్ని పాప్-అప్ లేదా యాప్‌లోని ప్రకటనలను బ్లాక్ చేయలేదు. మొదటి-పక్ష ప్రకటనలు, హార్డ్‌కోడ్ చేసిన IP చిరునామాలు, ఎన్క్రిప్టెడ్ DNS (DoH/DoT), మరియు భాగస్వామ్య కంటెంట్ డొమైన్‌ల నుండి వచ్చే ప్రకటనలు ఫిల్టరింగ్‌ను దాటవచ్చు. YouTube ప్రకటనలు బ్లాక్ చేయబడవు (YouTube అనుకూలత కొనసాగుతుంది). ఇది HTTPS ట్రాఫిక్‌ను అడ్డుకోదు, బ్రౌజింగ్ కంటెంట్‌ను పరీక్షించదు, లేదా సర్టిఫికేట్‌లను ఇన్‌స్టాల్ చేయదు.</string>
+    <string name="ad_blocking_list_updated">లిస్ట్ అప్‌డేట్ చేయబడినది</string>
+    <string name="ad_blocking_never_block_essential">అಗತ್ಯమైన డొమైన్‌లు (google.com, android.com, మరియు) ఎప్పుడూ బ్లాక్ చేయబడవు.</string>
+    <string name="ad_blocking_doh_title">ఎన్క్రిప్టెడ్ DNS (DoH/DoT) బ్లాకింగ్</string>
+    <string name="ad_blocking_doh_description">తెలిసిన DoH/DoT రిజాల్వర్ IP చిరునామాలను బ్లాక్ చేస్తుంది. ఎన్క్రిప్టెడ్ DNS ట్రాఫిక్‌ను పరీక్షించదు. తెలిసిన రిజాల్వర్ IP చిరునామాలను బ్లాక్ చేస్తుంది; ఇతర ఎన్క్రిప్టెడ్ DNS ట్రాఫిక్ ఆగకుండా ప్రవహిస్తుంది.</string>
+    <string name="ad_blocking_doh_blocking_on">DoH బ్లాకింగ్ ON</string>
+    <string name="ad_blocking_doh_blocking_off">DoH బ్లాకింగ్ OFF</string>
+    <string name="ad_blocking_add_to_blocklist">బ్లాక్‌లిస్ట్‌కు జోడించండి</string>
+    <string name="ad_blocking_add_to_allowlist">అనుమతి లિસ్ట్‌కు జోడించండి</string>
+    <string name="ad_blocking_add">జోడించండి</string>
+    <string name="ad_blocking_added">జోడించబడినది</string>
+    <string name="ad_blocking_cancel">రద్దు చేయండి</string>
+</resources>
