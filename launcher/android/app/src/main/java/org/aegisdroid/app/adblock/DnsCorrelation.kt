@@ -10,7 +10,8 @@ data class PendingDnsRequest(
     val srcPort: Int,
     val dstIp: String,
     val dstPort: Int,
-    val timestamp: Long
+    val timestamp: Long,
+    val cacheKey: String? = null
 )
 
 /**

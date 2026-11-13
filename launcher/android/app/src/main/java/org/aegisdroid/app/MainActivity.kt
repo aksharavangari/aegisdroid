@@ -164,6 +164,8 @@ class MainActivity : Activity() {
             "history" -> historyPage()
             "performance" -> performancePage()
             "adblocking" -> renderAdBlockingPage()
+            "oem_protection" -> renderOemProtectionPage()
+            "browser_protection" -> renderBrowserProtectionPage()
         }
     }
 
@@ -1229,6 +1231,29 @@ class MainActivity : Activity() {
         }
         content.addView(dohBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         card(getString(R.string.ad_blocking_doh_title), getString(R.string.ad_blocking_doh_description))
+        card("Private DNS / DoH / DoT limitations",
+            "Android Private DNS (DoT) and app/browser DoH can bypass DNS-only VPN filtering. AegisDroid can block known DoH resolver IPs (best-effort toggle above) but cannot inspect or decrypt encrypted DNS traffic and cannot guarantee interception. " +
+            "For stronger protection, consider setting Private DNS to 'Off' or 'Automatic' while using AegisDroid VPN and use browser-level protection where supported. " +
+            "IPv6 DNS/traffic and TCP DNS proxying are not fully supported in this DNS-only mode (documented limitations).")
+
+        // Protection profile (Phase G)
+        val currentProfile = AegisDroidVpnService.getFilterProfile()
+        content.addView(TextView(this).apply { text = "Protection profile: ${currentProfile.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }}"; textSize = 14f; setTextColor(mutedInk); setPadding(0, 0, 0, dp(8)) })
+        val profileRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("balanced" to "Balanced", "aggressive" to "Aggressive", "privacy" to "Privacy").forEach { (key, label) ->
+            val btn = Button(this).apply {
+                text = label
+                styleButton(this, primary = currentProfile == key)
+                setOnClickListener {
+                    AegisDroidVpnService.setFilterProfile(key)
+                    Toast.makeText(this@MainActivity, "Profile: $label", Toast.LENGTH_SHORT).show()
+                    render()
+                }
+            }
+            profileRow.addView(btn, LinearLayout.LayoutParams(0, dp(44), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
+        }
+        content.addView(profileRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        card("Profile guide", "Balanced: blocks known ad/tracker/analytics/attribution/telemetry domains (default). Aggressive: same categories with broader blocking intent (best-effort). Privacy: emphasizes tracking/analytics/telemetry. Essential domains and allowlist always take priority; unknown domains remain allowed by default.")
 
         if (!adBlockEnabled) {
             content.addView(Button(this).apply {
@@ -1258,8 +1283,36 @@ class MainActivity : Activity() {
         content.addView(statsRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         content.addView(TextView(this).apply { text = getString(R.string.ad_blocking_recently_blocked); textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(4)) })
-        if (adBlockRecentBlocked.isEmpty()) card(getString(R.string.ad_blocking_no_blocks), "")
-        else adBlockRecentBlocked.takeLast(10).asReversed().forEach { domain -> card(domain, getString(R.string.ad_blocking_blocked)) }
+        if (adBlockRecentBlocked.isEmpty()) {
+            card(getString(R.string.ad_blocking_no_blocks), "")
+        } else {
+            adBlockRecentBlocked.takeLast(10).asReversed().forEach { label ->
+                val domainOnly = label.substringBefore(" [").trim()
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(16), dp(12), dp(16), dp(12))
+                    background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+                    isClickable = true
+                    setOnClickListener {
+                        if (domainOnly.isNotEmpty()) {
+                            android.app.AlertDialog.Builder(this@MainActivity)
+                                .setTitle(domainOnly)
+                                .setMessage("Blocked: $label\n\nAdd this domain to allowlist (exception) if an app/game needs it?")
+                                .setPositiveButton("Allow domain") { _, _ ->
+                                    AegisDroidVpnService.addToAllowlist(domainOnly)
+                                    Toast.makeText(this@MainActivity, "Added to allowlist", Toast.LENGTH_SHORT).show()
+                                    render()
+                                }
+                                .setNegativeButton("Cancel", null)
+                                .show()
+                        }
+                    }
+                }
+                row.addView(TextView(this).apply { text = label; textSize = 14f; setTextColor(ink); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+                row.addView(TextView(this).apply { text = "Tap to allow (exception)"; textSize = 12f; setTextColor(mutedInk); setPadding(0, dp(4), 0, 0) })
+                content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            }
+        }
 
         content.addView(TextView(this).apply { text = getString(R.string.ad_blocking_recently_allowed); textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(4)) })
         if (adBlockRecentAllowed.isEmpty()) card(getString(R.string.ad_blocking_no_allows), "")
@@ -1288,6 +1341,112 @@ class MainActivity : Activity() {
 
         card(getString(R.string.ad_blocking_limitations_title), getString(R.string.ad_blocking_limitations))
         card(getString(R.string.ad_blocking_list_updated), getString(R.string.ad_blocking_never_block_essential))
+
+        content.addView(Button(this).apply {
+            text = "OEM & Home-screen Ad Protection"
+            styleButton(this)
+            setOnClickListener { page = "oem_protection"; render() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4); bottomMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = "Browser Ad Protection"
+            styleButton(this)
+            setOnClickListener { page = "browser_protection"; render() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        // Phase F: Promotional notification filtering (opt-in)
+        val notifFilterEnabled = getSharedPreferences("aegis_settings", MODE_PRIVATE).getBoolean("notif_filter_enabled", false)
+        org.aegisdroid.app.adblock.PromotionalNotificationListener.enabled = notifFilterEnabled
+        val notifBtn = Button(this).apply {
+            text = if (notifFilterEnabled) "Notification Filter: ON (opt-in)" else "Notification Filter: OFF (opt-in)"
+            styleButton(this, primary = notifFilterEnabled)
+            setOnClickListener {
+                val newVal = !getSharedPreferences("aegis_settings", MODE_PRIVATE).getBoolean("notif_filter_enabled", false)
+                getSharedPreferences("aegis_settings", MODE_PRIVATE).edit().putBoolean("notif_filter_enabled", newVal).apply()
+                org.aegisdroid.app.adblock.PromotionalNotificationListener.enabled = newVal
+                if (newVal) {
+                    Toast.makeText(this@MainActivity, "Enable Notification Access for AegisDroid in system settings", Toast.LENGTH_LONG).show()
+                    try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Exception) {}
+                }
+                render()
+            }
+        }
+        content.addView(notifBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(4) })
+        card("Promotional notification filtering (Phase F)",
+            "Opt-in, conservative filter for obvious promotional notifications. Requires Notification Access permission (system setting). " +
+            "Never removes calls, messages, banking/OTP, security alerts, or ongoing system notifications. " +
+            "Limitations: keyword-based classification may miss or misclassify notifications; disabled by default for safety.")
+    }
+
+    private fun renderBrowserProtectionPage() {
+        heading("Browser Ad Protection")
+        languageButton()
+
+        card("Why DNS alone is not enough in browsers",
+            "AegisDroid's DNS VPN blocks many ad/tracker domains system-wide, but browsers can still show cosmetic ads, pop-ups, cookie banners, and first-party ads. For full browser protection, use a browser that supports content-blocking extensions.")
+
+        card("Supported browsers (recommended)",
+            "• Firefox for Android — supports uBlock Origin (full extension) for network + cosmetic filtering, pop-up blocking, and element hiding.\n" +
+            "• Kiwi Browser / other Chromium forks with extension support — may support uBlock Origin or similar extensions (availability varies).\n\n" +
+            "Unsupported for extensions: Google Chrome, Microsoft Edge, Samsung Internet (limited content blocker API only). AegisDroid cannot add extension-based cosmetic filtering to unsupported browsers.")
+
+        card("Setup steps (Firefox + uBlock Origin)",
+            "1) Install Firefox for Android from Play Store or F-Droid.\n" +
+            "2) In Firefox: Menu → Add-ons → find and install 'uBlock Origin'.\n" +
+            "3) Open uBlock Origin settings and keep recommended filter lists enabled (EasyList, EasyPrivacy, uBlock filters). Add regional/annoyance lists if desired.\n" +
+            "4) Keep AegisDroid VPN protection ON for system-wide DNS blocking in apps and browsers.")
+
+        card("Limitations",
+            "• Cosmetic filtering and pop-up blocking are browser-specific and only work in supported browsers with extensions.\n" +
+            "• AegisDroid does not bundle or redistribute uBlock Origin or third-party filter lists; install/update them through the browser.\n" +
+            "• No guarantee of blocking all ads, especially first-party ads, anti-adblock pages, or ads served from app content domains.")
+
+        content.addView(Button(this).apply {
+            text = "Open Firefox in Play Store"
+            styleButton(this)
+            setOnClickListener {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=org.mozilla.firefox"))) }
+                catch (_: Exception) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=org.mozilla.firefox"))) } catch (_: Exception) { Toast.makeText(this@MainActivity, "Could not open store", Toast.LENGTH_SHORT).show() } }
+            }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+    }
+
+    private fun renderOemProtectionPage() {
+        heading("OEM & Home-screen Ad Protection")
+        languageButton()
+
+        card("AegisDroid launcher", "AegisDroid's own home screen/launcher UI is ad-free. You can set AegisDroid as your default Home app in Android Settings to avoid OEM launcher ads and recommendations.")
+
+        card("DNS protection (automatic, best-effort)", "When VPN protection is ON, AegisDroid blocks known OEM advertising and recommendation domains (e.g. MIUI/Xiaomi, Samsung, OPPO/HeyTap, Vivo) where they use separate ad endpoints. DNS filtering cannot remove ads served from essential/system domains or embedded directly in system apps.")
+
+        card("Xiaomi / Redmi / MIUI / HyperOS (manual steps)",
+            "1) Settings > Passwords & security > Authorization & revocation: disable 'msa' (MIUI System Ads) if available.\n" +
+            "2) Settings > Passwords & security > Privacy: disable 'Personalized ad recommendations' / 'User Experience Program' as desired.\n" +
+            "3) Settings > Home screen: disable 'Show suggestions' / 'App vault recommendations' if present.\n" +
+            "4) In Security, Cleaner, Themes, Music, Browser, Downloads apps: open their Settings and disable recommendations/ads/promotions where available.\n" +
+            "5) Use AegisDroid's ADB desktop toolkit (companion, not in APK) for reversible allowlist-gated package disabling only after review. Do not disable essential system packages.")
+
+        card("Samsung One UI (manual steps)",
+            "1) Settings > Privacy > Customization Service / Ads: disable personalized ads and customization where available.\n" +
+            "2) Home screen settings: disable suggestions/recommendations if present.\n" +
+            "3) Galaxy Store / Samsung apps: disable marketing notifications and recommendations in app settings.\n" +
+            "4) ADB toolkit (companion) can assist with reversible, reviewed disabling of known ad packages; never disable system/security/update services.")
+
+        card("OPPO / Realme / OnePlus (ColorOS/Realme UI/OxygenOS)",
+            "1) Settings > Additional settings (or Privacy) > disable 'Personalized recommendations/ads' if available.\n" +
+            "2) App Market / Theme Store / Browser: disable recommendations and notifications in app settings.\n" +
+            "3) DNS protection may block known HeyTap ad endpoints; some OEM recommendations are embedded and cannot be removed by DNS.")
+
+        card("Vivo (Funtouch OS/OriginOS) & others",
+            "1) Settings > Privacy / Security: disable personalized ads/recommendations if available.\n" +
+            "2) V-Appstore / Browser / iManager: disable promotions in app settings.\n" +
+            "3) For other manufacturers, look for 'Ads', 'Recommendations', 'Personalized services', and disable in system/app settings.")
+
+        card("Important limitations",
+            "• APK cannot silently disable system apps. No root required; no pm disable from the app.\n" +
+            "• OEM ads embedded in system apps/launchers may not be removable without ADB/root (risky) — AegisDroid will not do this automatically.\n" +
+            "• DNS blocking is best-effort; essential connectivity and system functions take priority.\n" +
+            "• Some changes may reappear after OEM updates; review settings after updates.")
     }
 
     private fun showTrustedSourceDialog() {

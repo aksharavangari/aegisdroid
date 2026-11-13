@@ -3,7 +3,12 @@ package org.aegisdroid.app.adblock
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -123,6 +128,7 @@ class AegisDroidVpnService : VpnService() {
         private const val PREFS_BLOCK_COUNT = "adblock_block_count"
         private const val PREFS_ALLOW_COUNT = "adblock_allow_count"
         private const val PREFS_BLOCK_DOH = "adblock_block_doh"
+        private const val PREFS_FILTER_PROFILE = "adblock_filter_profile"
 
         // Notification
         private const val NOTIFICATION_CHANNEL_ID = "aegisdroid_vpn"
@@ -155,6 +161,8 @@ class AegisDroidVpnService : VpnService() {
         @JvmStatic fun setTrustedUpdateSource(url: String?, enabled: Boolean) { instance?.setTrustedUpdateSourceInternal(url, enabled) }
         @JvmStatic fun triggerBlocklistRefresh(force: Boolean = true) { instance?.triggerBlocklistRefreshInternal(force) }
         @JvmStatic fun rollbackBlocklist(): Boolean = instance?.rollbackBlocklistInternal() ?: false
+        @JvmStatic fun getFilterProfile(): String = instance?.filterProfile ?: "balanced"
+        @JvmStatic fun setFilterProfile(profile: String) { instance?.setFilterProfileInternal(profile) }
     }
 
     // Threading
@@ -206,8 +214,22 @@ class AegisDroidVpnService : VpnService() {
     // Pending UDP DNS correlation (full-key + txId index)
     private val dnsCorrelation = DnsCorrelationStore()
 
+    // Simple DNS response cache for forwarded (allowed/unknown) queries (Phase D/H)
+    // Key: "domain|qtype|qclass", Value: Pair<responseBytes(txId=0), expiresAtMs>
+    private val dnsCache = ConcurrentHashMap<String, Pair<ByteArray, Long>>()
+    private val dnsCacheTtlMs = 30_000L
+    private val dnsCacheMaxEntries = 256
+    private val dnsCacheHits = AtomicLong(0)
+    private val dnsCacheMisses = AtomicLong(0)
+
+    // Network transition handling (best-effort, safe): rebind upstream socket on default network changes.
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    @Volatile private var tcpDnsDropped: AtomicLong = AtomicLong(0)
+
+
     private var prefs: SharedPreferences? = null
     private var blockDoH = AtomicBoolean(false)
+    @Volatile private var filterProfile: String = "balanced"
 
     override fun onCreate() {
         super.onCreate()
@@ -452,6 +474,7 @@ class AegisDroidVpnService : VpnService() {
         val joinWorkers = !fromTeardown
         cleanupSessionResources(joinWorkers = joinWorkers)
         dnsCorrelation.clear()
+        dnsCache.clear()
         savePrefs()
         try { stopForeground(true) } catch (_: Exception) {}
         val wantedRestart = lifecycle.markStopped()
@@ -517,6 +540,7 @@ class AegisDroidVpnService : VpnService() {
             try { vpnInterface?.close() } catch (_: Exception) {}
             vpnInterface = null
             dnsCorrelation.clear()
+        dnsCache.clear()
             try { stopForeground(true) } catch (_: Exception) {}
         } catch (e: Exception) {
             Log.e(TAG, "Emergency cleanup error", e)
@@ -537,6 +561,70 @@ class AegisDroidVpnService : VpnService() {
         val posted = postOrRun({ handleStopOnHandler("worker:$reason", fromTeardown = false) }, "workerStop:$reason", critical = true)
         if (!posted) {
             emergencyCleanup("worker-stop-post-failed:$reason")
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Network transition handling (best-effort, safe)
+    // ---------------------------------------------------------------------
+
+    private fun registerNetworkCallbackSafe() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+            val cb = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    onDefaultNetworkChanged("available")
+                }
+                override fun onLost(network: Network) {
+                    onDefaultNetworkChanged("lost")
+                }
+                override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                    // no-op; availability/loss is sufficient for socket refresh
+                }
+            }
+            networkCallback = cb
+            cm.registerDefaultNetworkCallback(cb)
+            Log.i(TAG, "Registered default network callback")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register network callback (non-fatal)", e)
+        }
+    }
+
+    private fun unregisterNetworkCallbackSafe() {
+        val cb = networkCallback ?: return
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            if (cm != null) cm.unregisterNetworkCallback(cb)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to unregister network callback", e)
+        } finally {
+            networkCallback = null
+        }
+    }
+
+    @Synchronized
+    private fun onDefaultNetworkChanged(reason: String) {
+        val gen = activeGeneration.get()
+        if (!shouldRunSession(gen)) return
+        try {
+            // Best-effort: refresh upstream UDP socket so it binds to current network path.
+            val old = upstreamUdpSocket
+            val sock = DatagramSocket().apply {
+                soTimeout = 3000
+                val protectedOk = protect(this)
+                Log.i(TAG, "Rebound upstream UDP socket on network $reason, protected=$protectedOk gen=$gen")
+                if (VpnStartupPolicy.shouldAbortOnProtectFailure(protectedOk)) {
+                    try { close() } catch (_: Exception) {}
+                    throw IOException("protect() failed on network change")
+                }
+            }
+            upstreamUdpSocket = sock
+            try { old?.close() } catch (_: Exception) {}
+            dnsCache.clear() // avoid stale cached responses across network transitions
+        } catch (e: Exception) {
+            upstreamFailures.incrementAndGet()
+            Log.w(TAG, "Network transition socket refresh failed ($reason); continuing with existing socket/session", e)
         }
     }
 
@@ -706,7 +794,7 @@ class AegisDroidVpnService : VpnService() {
             allowlistDomains = getAllowlistMatchSet(),
             blocklistEntries = blocklist,
             essentialExtra = essentialExtraDomainSet,
-            allowedBlockCategories = DnsFilterEngine.DEFAULT_BLOCK_CATEGORIES,
+            allowedBlockCategories = profileAllowedCategories(),
             requireKnownCategoryForBlock = false,
             minimumConfidenceRank = 0
         )
@@ -731,6 +819,31 @@ class AegisDroidVpnService : VpnService() {
         allowCount.incrementAndGet()
         recordAllowed(decision.normalizedDomain)
         Log.d(TAG, "Allow/forward DNS domain=${decision.normalizedDomain} reason=${decision.reason} tx=$txId")
+
+        // DNS response cache hit for forwarded queries (safe, short TTL)
+        val qKey = DnsPacketUtils.parseDnsQuestionKey(dnsPayload, 12)
+        if (qKey != null) {
+            val cached = dnsCache[qKey]
+            val now = System.currentTimeMillis()
+            if (cached != null && cached.second > now) {
+                try {
+                    val resp = DnsPacketUtils.withTxId(cached.first, txId)
+                    val pkt = DnsPacketUtils.buildIpv4UdpPacket(dstIp, srcIp, dstPort, srcPort, resp)
+                    synchronized(output) { output.write(pkt); output.flush() }
+                    deliveredResponses.incrementAndGet()
+                    dnsCacheHits.incrementAndGet()
+                    Log.d(TAG, "DNS cache hit domain=${decision.normalizedDomain} key=$qKey tx=$txId")
+                    return
+                } catch (e: Exception) {
+                    dnsCache.remove(qKey)
+                    Log.w(TAG, "DNS cache delivery failed, falling back to upstream", e)
+                }
+            } else if (cached != null) {
+                dnsCache.remove(qKey)
+            }
+            dnsCacheMisses.incrementAndGet()
+        }
+
         forwardUdpDnsQuery(dnsPayload, txId, srcIp, srcPort, dstIp, dstPort, gen)
     }
 
@@ -742,8 +855,9 @@ class AegisDroidVpnService : VpnService() {
         gen: Long
     ) {
         if (!shouldRunSession(gen)) return
+        val cacheKey = DnsPacketUtils.parseDnsQuestionKey(dnsPayload, 12)
         val key = DnsPacketUtils.pendingKey(txId, srcPort)
-        val req = PendingDnsRequest(key, txId, srcIp, srcPort, dstIp, dstPort, System.currentTimeMillis())
+        val req = PendingDnsRequest(key, txId, srcIp, srcPort, dstIp, dstPort, System.currentTimeMillis(), cacheKey)
         dnsCorrelation.register(req)
         // expire stale by exact key
         postDelayedOrDrop(PENDING_TTL_MS, "expire:$key") {
@@ -808,6 +922,19 @@ class AegisDroidVpnService : VpnService() {
                             Log.d(TAG, "Unmatched/expired DNS response txId=$txId")
                             continue
                         }
+                        // Cache successful upstream response for forwarded query (short TTL). Store template with txId=0.
+                        try {
+                            val flags = DnsPacketUtils.readU16(resp, 2)
+                            val isResp = (flags and 0x8000) != 0
+                            if (isResp && req.cacheKey != null) {
+                                // evict if over cap (simple)
+                                if (dnsCache.size >= dnsCacheMaxEntries) {
+                                    val it = dnsCache.entries.iterator()
+                                    if (it.hasNext()) { it.next(); it.remove() }
+                                }
+                                dnsCache[req.cacheKey] = Pair(DnsPacketUtils.withTxId(resp, 0), System.currentTimeMillis() + dnsCacheTtlMs)
+                            }
+                        } catch (_: Exception) { }
                         val ipPkt = DnsPacketUtils.buildIpv4UdpPacket(req.dstIp, req.srcIp, req.dstPort, req.srcPort, resp)
                         synchronized(output) { output.write(ipPkt); output.flush() }
                         deliveredResponses.incrementAndGet()
@@ -846,7 +973,8 @@ class AegisDroidVpnService : VpnService() {
         val dstPort = DnsPacketUtils.readU16(packet, ihl + 2)
         if (dstPort != DNS_PORT) { droppedPackets.incrementAndGet(); return }
         droppedPackets.incrementAndGet()
-        Log.d(TAG, "Dropped TCP DNS packet (UDP DNS filtering active; TCP DNS proxy not available in DNS-only mode)")
+        tcpDnsDropped.incrementAndGet()
+        Log.d(TAG, "Dropped TCP DNS packet to port 53 (DNS-only mode: UDP DNS handled; full TCP/53 proxy not safely supported)")
     }
 
     // --- Domain matching / accessors ---
@@ -1174,7 +1302,8 @@ class AegisDroidVpnService : VpnService() {
         blockedDomains.clear(); allowedDomains.clear()
         blockCount.set(0); allowCount.set(0); dohBlockedCount.set(0)
         forwardedQueries.set(0); deliveredResponses.set(0); droppedPackets.set(0); upstreamFailures.set(0)
-        invalidQueries.set(0)
+        invalidQueries.set(0); tcpDnsDropped.set(0); dnsCacheHits.set(0); dnsCacheMisses.set(0)
+        dnsCache.clear()
         savePrefs()
     }
 
@@ -1240,7 +1369,7 @@ class AegisDroidVpnService : VpnService() {
     internal fun getRecentAllowedInternal(): List<String> = ArrayList(allowedDomains)
     internal fun getDiagnosticsSnapshotInternal(): String {
         val d = lastParseDiagnostics
-        return "blocked=${blockCount.get()} allowed=${allowCount.get()} forwarded=${forwardedQueries.get()} delivered=${deliveredResponses.get()} dropped=${droppedPackets.get()} upstreamFailures=${upstreamFailures.get()} invalid=${invalidQueries.get()} dohBlocked=${dohBlockedCount.get()} domains=${blocklist.size} sourcesConfigured=${getConfiguredUpdateSourceInternal().isNotBlank()} updateEnabled=${isUpdateEnabledInternal()} updateStatus=${lastUpdateStatus.get()} updateError=${lastUpdateError.get()} parseDup=${d.duplicateEntries} parseConflict=${d.conflictEntries} parseInvalid=${d.invalidEntries}"
+        return "blocked=${blockCount.get()} allowed=${allowCount.get()} forwarded=${forwardedQueries.get()} delivered=${deliveredResponses.get()} dropped=${droppedPackets.get()} upstreamFailures=${upstreamFailures.get()} invalid=${invalidQueries.get()} dohBlocked=${dohBlockedCount.get()} tcpDnsDropped=${tcpDnsDropped.get()} cacheHits=${dnsCacheHits.get()} cacheMisses=${dnsCacheMisses.get()} cacheSize=${dnsCache.size} profile=$filterProfile domains=${blocklist.size} sourcesConfigured=${getConfiguredUpdateSourceInternal().isNotBlank()} updateEnabled=${isUpdateEnabledInternal()} updateStatus=${lastUpdateStatus.get()} updateError=${lastUpdateError.get()} parseDup=${d.duplicateEntries} parseConflict=${d.conflictEntries} parseInvalid=${d.invalidEntries}"
     }
     internal fun isProtectionEnabled(): Boolean = protectionEnabled.get()
     internal fun isVpnRunning(): Boolean = isRunning.get()
@@ -1251,6 +1380,7 @@ class AegisDroidVpnService : VpnService() {
         blockCount.set(prefs?.getLong(PREFS_BLOCK_COUNT, 0) ?: 0)
         allowCount.set(prefs?.getLong(PREFS_ALLOW_COUNT, 0) ?: 0)
         blockDoH.set(prefs?.getBoolean(PREFS_BLOCK_DOH, false) ?: false)
+        filterProfile = prefs?.getString(PREFS_FILTER_PROFILE, "balanced") ?: "balanced"
         lastUpdateStatus.set(prefs?.getString(PREFS_BLOCKLIST_LAST_STATUS, "not-attempted") ?: "not-attempted")
         lastUpdateError.set(prefs?.getString(PREFS_BLOCKLIST_LAST_ERROR, "") ?: "")
         // Preserve prior behavior: updates enabled by default; explicit pref can disable
@@ -1260,6 +1390,22 @@ class AegisDroidVpnService : VpnService() {
         if (hist.isNotBlank()) {
             hist.split("\n").filter { it.isNotBlank() }.takeLast(MAX_UPDATE_HISTORY).forEach { updateHistory.add(it) }
         }
+    }
+
+    internal fun setFilterProfileInternal(profile: String) {
+        val p = when (profile.lowercase()) {
+            "aggressive", "privacy", "custom" -> profile.lowercase()
+            else -> "balanced"
+        }
+        filterProfile = p
+        prefs?.edit()?.putString(PREFS_FILTER_PROFILE, p)?.apply()
+    }
+
+    private fun profileAllowedCategories(): Set<String> = when (filterProfile) {
+        "privacy" -> setOf("tracking", "tracker", "analytics", "attribution", "telemetry", "metrics", "advertising", "ads", "ad")
+        "aggressive" -> DnsFilterEngine.DEFAULT_BLOCK_CATEGORIES
+        "custom" -> DnsFilterEngine.DEFAULT_BLOCK_CATEGORIES
+        else -> DnsFilterEngine.DEFAULT_BLOCK_CATEGORIES // balanced = current behavior
     }
 
     private fun savePrefs() {

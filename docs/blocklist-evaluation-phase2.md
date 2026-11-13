@@ -104,3 +104,11 @@
 - Exact, current license texts/terms for specific downloadable artifacts (especially OISD and AdAway hosts data artifact) should be re-verified at integration time.
 - No runtime/device efficacy or false-positive measurement performed (Phase 2 laptop-side scope; device testing deferred per instructions).
 - Browser-level cosmetic filtering and OEM/notification controls are out of scope for Phase 2.
+
+## Phase A expansion (2026-11-13, curated, no third-party bundling)
+
+- Expanded curated internal blocklist from 71 to 174 domains (config + asset kept in sync).
+- Added mobile app/game ad network endpoints (Unity Ads, AppLovin, ironSource, Vungle, Chartboost, AdColony, Pangle/ByteDance, Mintegral, StartApp, Smaato, Liftoff, etc.), additional attribution/analytics/telemetry endpoints (Amplitude, AppMetrica, Braze, Firebase/Crashlytics endpoints where not covered by allowlisted parents), and conservative OEM ad/tracking endpoints (Xiaomi/MIUI, Samsung) that are known ad/recommendation/telemetry services (not core system).
+- No essential/allowlisted domains added; subdomains of allowlisted/essential parents (e.g. googleapis.com) intentionally not added to blocklist (engine allowlist/essential precedence applies).
+- No third-party lists bundled or redistributed; all additions are curated entries with source attribution.
+- Limitations unchanged: DNS-only filtering cannot block first-party ads, hardcoded IP ads, encrypted DNS (DoH/DoT) bypass, shared-content-domain ads, or provide cosmetic filtering.

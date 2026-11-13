@@ -44,6 +44,24 @@ object DnsPacketUtils {
         return if (labels.isEmpty()) null else labels.joinToString(".")
     }
 
+    /** Returns Pair(qnameEndOffsetAfterTypeClass, cacheKey) or null. cacheKey format: "domain|qtype|qclass". */
+    fun parseDnsQuestionKey(data: ByteArray, offset: Int = 12): String? {
+        val domain = parseDnsDomain(data, offset) ?: return null
+        val end = skipDnsDomain(data, offset) ?: return null
+        if (end + 4 > data.size) return null
+        val qtype = readU16(data, end)
+        val qclass = readU16(data, end + 2)
+        return "${domain.lowercase()}|$qtype|$qclass"
+    }
+
+    fun withTxId(response: ByteArray, txId: Int): ByteArray {
+        if (response.size < 2) return response
+        val copy = response.copyOf()
+        copy[0] = ((txId ushr 8) and 0xFF).toByte()
+        copy[1] = (txId and 0xFF).toByte()
+        return copy
+    }
+
     fun skipDnsDomain(data: ByteArray, offset: Int): Int? {
         var current = offset
         var jumps = 0
