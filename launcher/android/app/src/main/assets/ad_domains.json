@@ -1,0 +1,546 @@
+{
+  "schema_version": 3,
+  "description": "Known third-party advertising and tracking domains for DNS filtering. A match is not proof of active data transmission. YouTube and essential services are excluded by default allowlist.",
+  "generated": "2026-11-13",
+  "update_source": "",
+  "sources": [
+    {
+      "name": "AegisDroid Curated",
+      "url": "internal",
+      "type": "curated"
+    }
+  ],
+  "default_allowlist": [
+    "youtube.com",
+    "googlevideo.com",
+    "ytimg.com",
+    "youtu.be",
+    "android.com",
+    "google.com",
+    "gstatic.com",
+    "googleapis.com",
+    "microsoft.com",
+    "windowsupdate.com",
+    "live.com",
+    "apple.com",
+    "icloud.com",
+    "github.com",
+    "githubusercontent.com",
+    "f-droid.org",
+    "whatsapp.com",
+    "whatsapp.net",
+    "wikipedia.org",
+    "wikimedia.org"
+  ],
+  "doh_resolvers": [
+    "1.1.1.1",
+    "1.0.0.1",
+    "8.8.8.8",
+    "8.8.4.4",
+    "9.9.9.9",
+    "149.112.112.112",
+    "208.67.222.222",
+    "208.67.220.220",
+    "94.140.14.14",
+    "94.140.15.15"
+  ],
+  "domains": [
+    {
+      "domain": "doubleclick.net",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google DoubleClick advertising domain",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "googlesyndication.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google AdSense syndication domain",
+      "source": "Google AdSense"
+    },
+    {
+      "domain": "googleadservices.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google Ads services domain",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "pagead2.googlesyndication.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google AdSense page ads",
+      "source": "Google AdSense"
+    },
+    {
+      "domain": "tpc.googlesyndication.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google third-party ad serving",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "adservice.google.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google ad service endpoint",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "google-analytics.com",
+      "category": "analytics",
+      "confidence": "high",
+      "description": "Google Analytics domain",
+      "source": "Google Analytics"
+    },
+    {
+      "domain": "ssl.google-analytics.com",
+      "category": "analytics",
+      "confidence": "high",
+      "description": "Secure Google Analytics domain",
+      "source": "Google Analytics"
+    },
+    {
+      "domain": "analytics.google.com",
+      "category": "analytics",
+      "confidence": "high",
+      "description": "Google Analytics domain",
+      "source": "Google Analytics"
+    },
+    {
+      "domain": "googletagmanager.com",
+      "category": "analytics",
+      "confidence": "high",
+      "description": "Google Tag Manager domain",
+      "source": "Google Tag Manager"
+    },
+    {
+      "domain": "googletagservices.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google tag ad services",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "app-measurement.com",
+      "category": "analytics",
+      "confidence": "high",
+      "description": "Firebase App Measurement domain",
+      "source": "Firebase"
+    },
+    {
+      "domain": "stats.g.doubleclick.net",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google DoubleClick statistics domain",
+      "source": "Google Ads"
+    },
+    {
+      "domain": "graph.facebook.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Meta Graph API tracking endpoint",
+      "source": "Meta"
+    },
+    {
+      "domain": "connect.facebook.net",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Facebook Connect SDK/tracking",
+      "source": "Meta"
+    },
+    {
+      "domain": "an.facebook.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Facebook analytics endpoint",
+      "source": "Meta"
+    },
+    {
+      "domain": "pixel.facebook.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Facebook pixel endpoint",
+      "source": "Meta"
+    },
+    {
+      "domain": "appsflyer.com",
+      "category": "attribution",
+      "confidence": "high",
+      "description": "AppsFlyer mobile attribution domain",
+      "source": "AppsFlyer"
+    },
+    {
+      "domain": "appsflyersdk.com",
+      "category": "attribution",
+      "confidence": "high",
+      "description": "AppsFlyer SDK domain",
+      "source": "AppsFlyer"
+    },
+    {
+      "domain": "adjust.com",
+      "category": "attribution",
+      "confidence": "high",
+      "description": "Adjust mobile attribution domain",
+      "source": "Adjust"
+    },
+    {
+      "domain": "branch.io",
+      "category": "attribution",
+      "confidence": "medium",
+      "description": "Branch attribution/deep linking",
+      "source": "Branch"
+    },
+    {
+      "domain": "api.branch.io",
+      "category": "attribution",
+      "confidence": "medium",
+      "description": "Branch API endpoint",
+      "source": "Branch"
+    },
+    {
+      "domain": "kochava.com",
+      "category": "attribution",
+      "confidence": "medium",
+      "description": "Kochava attribution domain",
+      "source": "Kochava"
+    },
+    {
+      "domain": "singular.net",
+      "category": "attribution",
+      "confidence": "medium",
+      "description": "Singular attribution domain",
+      "source": "Singular"
+    },
+    {
+      "domain": "unityads.unity3d.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Unity Ads domain",
+      "source": "Unity"
+    },
+    {
+      "domain": "ads.unity3d.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Unity Ads domain",
+      "source": "Unity"
+    },
+    {
+      "domain": "chartboost.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Chartboost mobile advertising domain",
+      "source": "Chartboost"
+    },
+    {
+      "domain": "ads.chartboost.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Chartboost ads endpoint",
+      "source": "Chartboost"
+    },
+    {
+      "domain": "vungle.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Vungle mobile video ads domain",
+      "source": "Vungle"
+    },
+    {
+      "domain": "ads.vungle.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Vungle ads endpoint",
+      "source": "Vungle"
+    },
+    {
+      "domain": "api.vungle.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Vungle API endpoint",
+      "source": "Vungle"
+    },
+    {
+      "domain": "adcolony.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "AdColony mobile advertising domain",
+      "source": "AdColony"
+    },
+    {
+      "domain": "api.adcolony.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "AdColony API endpoint",
+      "source": "AdColony"
+    },
+    {
+      "domain": "ironsrc.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "IronSource mobile advertising domain",
+      "source": "ironSource"
+    },
+    {
+      "domain": "supersonicads.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "ironSource/Supersonic ads domain",
+      "source": "ironSource"
+    },
+    {
+      "domain": "applovin.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "AppLovin advertising domain",
+      "source": "AppLovin"
+    },
+    {
+      "domain": "api.applovin.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "AppLovin API endpoint",
+      "source": "AppLovin"
+    },
+    {
+      "domain": "inmobi.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "InMobi advertising domain",
+      "source": "InMobi"
+    },
+    {
+      "domain": "ads.inmobi.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "InMobi ads endpoint",
+      "source": "InMobi"
+    },
+    {
+      "domain": "tapjoy.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Tapjoy advertising domain",
+      "source": "Tapjoy"
+    },
+    {
+      "domain": "tapjoyads.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Tapjoy ads domain",
+      "source": "Tapjoy"
+    },
+    {
+      "domain": "fyber.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Fyber advertising domain",
+      "source": "Digital Turbine"
+    },
+    {
+      "domain": "admob.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Google AdMob domain",
+      "source": "Google AdMob"
+    },
+    {
+      "domain": "amazon-adsystem.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Amazon advertising system domain",
+      "source": "Amazon Ads"
+    },
+    {
+      "domain": "aaxads.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Amazon AAX ads domain",
+      "source": "Amazon Ads"
+    },
+    {
+      "domain": "c.amazon-adsystem.com",
+      "category": "advertising",
+      "confidence": "high",
+      "description": "Amazon ads CDN endpoint",
+      "source": "Amazon Ads"
+    },
+    {
+      "domain": "moatads.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Moat ad verification domain",
+      "source": "Oracle"
+    },
+    {
+      "domain": "pubmatic.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "PubMatic advertising domain",
+      "source": "PubMatic"
+    },
+    {
+      "domain": "rubiconproject.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Magnite/Rubicon advertising domain",
+      "source": "Magnite"
+    },
+    {
+      "domain": "openx.net",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "OpenX advertising domain",
+      "source": "OpenX"
+    },
+    {
+      "domain": "appnexus.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "AppNexus/Xandr advertising domain",
+      "source": "Xandr"
+    },
+    {
+      "domain": "adnxs.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "AppNexus ad network domain",
+      "source": "Xandr"
+    },
+    {
+      "domain": "criteo.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Criteo advertising domain",
+      "source": "Criteo"
+    },
+    {
+      "domain": "criteo.net",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Criteo ad serving domain",
+      "source": "Criteo"
+    },
+    {
+      "domain": "taboola.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Taboola content advertising domain",
+      "source": "Taboola"
+    },
+    {
+      "domain": "outbrain.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Outbrain content advertising domain",
+      "source": "Outbrain"
+    },
+    {
+      "domain": "scorecardresearch.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Comscore tracking/measurement domain",
+      "source": "Comscore"
+    },
+    {
+      "domain": "quantserve.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "Quantcast tracking domain",
+      "source": "Quantcast"
+    },
+    {
+      "domain": "adform.net",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Adform advertising domain",
+      "source": "Adform"
+    },
+    {
+      "domain": "serving-sys.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Sizmek/serving-sys ad serving domain",
+      "source": "Sizmek"
+    },
+    {
+      "domain": "smartadserver.com",
+      "category": "advertising",
+      "confidence": "medium",
+      "description": "Smart AdServer domain",
+      "source": "Smart AdServer"
+    },
+    {
+      "domain": "crashlytics.com",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Firebase Crashlytics domain",
+      "source": "Firebase"
+    },
+    {
+      "domain": "flurry.com",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Flurry analytics domain",
+      "source": "Yahoo/Flurry"
+    },
+    {
+      "domain": "data.flurry.com",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Flurry data endpoint",
+      "source": "Yahoo/Flurry"
+    },
+    {
+      "domain": "mixpanel.com",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Mixpanel analytics domain",
+      "source": "Mixpanel"
+    },
+    {
+      "domain": "segment.io",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Segment analytics domain",
+      "source": "Segment"
+    },
+    {
+      "domain": "api.segment.io",
+      "category": "analytics",
+      "confidence": "medium",
+      "description": "Segment API endpoint",
+      "source": "Segment"
+    },
+    {
+      "domain": "newrelic.com",
+      "category": "analytics",
+      "confidence": "low",
+      "description": "New Relic monitoring domain",
+      "source": "New Relic"
+    },
+    {
+      "domain": "bugsnag.com",
+      "category": "analytics",
+      "confidence": "low",
+      "description": "Bugsnag error reporting domain",
+      "source": "Bugsnag"
+    },
+    {
+      "domain": "onesignal.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "OneSignal push/engagement tracking",
+      "source": "OneSignal"
+    },
+    {
+      "domain": "api.onesignal.com",
+      "category": "tracking",
+      "confidence": "medium",
+      "description": "OneSignal API endpoint",
+      "source": "OneSignal"
+    }
+  ]
+}

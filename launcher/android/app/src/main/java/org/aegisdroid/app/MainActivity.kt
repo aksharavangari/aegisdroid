@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -21,6 +22,8 @@ import android.provider.OpenableColumns
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import org.aegisdroid.app.adblock.AegisDroidVpnService
+import org.aegisdroid.app.adblock.DomainEntry
 import org.json.JSONObject
 import java.text.DateFormat
 import java.io.ByteArrayOutputStream
@@ -50,6 +53,13 @@ class MainActivity : Activity() {
     private val pickScanCode = 7104
     private var scanReport: JSONObject? = null
     private var scanSource = ""
+    // Ad-blocking (Phase 1-3)
+    private var adBlockEnabled = false
+    private var adBlockVpnRunning = false
+    private var adBlockBlockedCount = 0L
+    private var adBlockAllowedCount = 0L
+    private var adBlockRecentBlocked = mutableListOf<String>()
+    private var adBlockRecentAllowed = mutableListOf<String>()
 
     override fun attachBaseContext(newBase: Context) {
         val selected = newBase.getSharedPreferences("aegis_settings", MODE_PRIVATE).getString("language", "system")
@@ -153,6 +163,7 @@ class MainActivity : Activity() {
             "device" -> devicePage()
             "history" -> historyPage()
             "performance" -> performancePage()
+            "adblocking" -> renderAdBlockingPage()
         }
     }
 
@@ -361,6 +372,11 @@ class MainActivity : Activity() {
             text = getString(R.string.open_dashboard)
             styleButton(this)
             setOnClickListener { page = "dashboard"; render() }
+        }, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply {
+            text = getString(R.string.ad_blocking_title)
+            styleButton(this)
+            setOnClickListener { page = "adblocking"; render() }
         }, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(18) })
         val launchable = apps.filter { it.launchable }
         sectionHeading(getString(R.string.favorites_title), getString(R.string.quick_apps_description))
@@ -1023,6 +1039,10 @@ class MainActivity : Activity() {
     @Deprecated("Uses the platform document picker for API 23 compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 9001) {
+            if (resultCode == RESULT_OK) onVpnPermissionGranted()
+            return
+        }
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try {
@@ -1161,6 +1181,245 @@ class MainActivity : Activity() {
             }
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
     }
+
+
+    /* ============================================================
+       Ad Blocking Screen (Phase 1-3)
+       ============================================================ */
+
+    private fun renderAdBlockingPage() {
+        heading(getString(R.string.ad_blocking_title))
+        languageButton()
+
+        adBlockEnabled = AegisDroidVpnService.isProtectionEnabled()
+        adBlockVpnRunning = AegisDroidVpnService.isVpnRunning()
+        adBlockBlockedCount = AegisDroidVpnService.getBlockCount()
+        adBlockAllowedCount = AegisDroidVpnService.getAllowCount()
+        adBlockRecentBlocked = AegisDroidVpnService.getRecentBlocked().toMutableList()
+        adBlockRecentAllowed = AegisDroidVpnService.getRecentAllowed().toMutableList()
+
+        val toggleBtn = Button(this).apply {
+            text = if (adBlockEnabled) getString(R.string.ad_blocking_protection_on) else getString(R.string.ad_blocking_protection_off)
+            styleButton(this, primary = adBlockEnabled)
+            setOnClickListener {
+                if (adBlockEnabled) stopAdBlocking() else requestVpnPermission()
+            }
+        }
+        content.addView(toggleBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+
+        val vpnPermissionNeeded = VpnService.prepare(this) != null
+        val vpnStatus = when {
+            adBlockEnabled && adBlockVpnRunning -> getString(R.string.ad_blocking_vpn_connected) + "\n" + getString(R.string.ad_blocking_protection_on)
+            adBlockEnabled && !adBlockVpnRunning -> getString(R.string.ad_blocking_vpn_disconnected)
+            vpnPermissionNeeded -> getString(R.string.ad_blocking_vpn_permission) + ": " + getString(R.string.ad_blocking_protection_off)
+            else -> getString(R.string.ad_blocking_protection_off)
+        }
+        card(getString(R.string.ad_blocking_vpn_permission), vpnStatus)
+
+        val dohEnabled = AegisDroidVpnService.isBlockDohEnabled()
+        val dohBtn = Button(this).apply {
+            text = if (dohEnabled) getString(R.string.ad_blocking_doh_blocking_on) else getString(R.string.ad_blocking_doh_blocking_off)
+            styleButton(this, primary = dohEnabled)
+            setOnClickListener {
+                val intent = Intent(this@MainActivity, org.aegisdroid.app.adblock.AegisDroidVpnService::class.java)
+                intent.action = "org.aegisdroid.app.adblock.TOGGLE_DOH"
+                startService(intent)
+                render()
+            }
+        }
+        content.addView(dohBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        card(getString(R.string.ad_blocking_doh_title), getString(R.string.ad_blocking_doh_description))
+
+        if (!adBlockEnabled) {
+            content.addView(Button(this).apply {
+                text = getString(R.string.ad_blocking_grant_vpn)
+                styleButton(this)
+                setOnClickListener { requestVpnPermission() }
+            }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+        }
+
+        val statsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val blockedCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = roundedBackground(0xfffde8e8.toInt(), radiusDp = 12)
+        }
+        blockedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_blocked); textSize = 12f; setTextColor(0xffb42318.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        blockedCard.addView(TextView(this).apply { text = adBlockBlockedCount.toString(); textSize = 24f; setTextColor(0xffb42318.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        statsRow.addView(blockedCard, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6) })
+        val allowedCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = roundedBackground(0xffe6f4ea.toInt(), radiusDp = 12)
+        }
+        allowedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_allowed); textSize = 12f; setTextColor(0xff1e7e34.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        allowedCard.addView(TextView(this).apply { text = adBlockAllowedCount.toString(); textSize = 24f; setTextColor(0xff1e7e34.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        statsRow.addView(allowedCard, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(6) })
+        content.addView(statsRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        content.addView(TextView(this).apply { text = getString(R.string.ad_blocking_recently_blocked); textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(4)) })
+        if (adBlockRecentBlocked.isEmpty()) card(getString(R.string.ad_blocking_no_blocks), "")
+        else adBlockRecentBlocked.takeLast(10).asReversed().forEach { domain -> card(domain, getString(R.string.ad_blocking_blocked)) }
+
+        content.addView(TextView(this).apply { text = getString(R.string.ad_blocking_recently_allowed); textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(4)) })
+        if (adBlockRecentAllowed.isEmpty()) card(getString(R.string.ad_blocking_no_allows), "")
+        else adBlockRecentAllowed.takeLast(10).asReversed().forEach { domain -> card(domain, getString(R.string.ad_blocking_allowed)) }
+
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_blocklist); styleButton(this); setOnClickListener { showBlocklistDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_allowlist); styleButton(this); setOnClickListener { showAllowlistDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_clear_logs); styleButton(this); setOnClickListener { clearAdBlockLogs() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        content.addView(TextView(this).apply { text = "Blocklist status & diagnostics"; textSize = 18f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(8)) })
+        val statusSummary = AegisDroidVpnService.getBlocklistStatusSummary().ifBlank { "Status unavailable (service not initialized)" }
+        val diag = AegisDroidVpnService.getDiagnosticsSnapshot().ifBlank { "Diagnostics unavailable" }
+        val source = AegisDroidVpnService.getConfiguredUpdateSource().ifBlank { "(none)" }
+        val updateEnabled = AegisDroidVpnService.isUpdateEnabled()
+        card("Trusted source & update status",
+            "Configured source: $source\nUpdates enabled: $updateEnabled\nLast update: ${AegisDroidVpnService.getLastUpdateStatus()}" +
+                (AegisDroidVpnService.getLastUpdateError().takeIf { it.isNotBlank() }?.let { "\nError: $it" } ?: "") +
+                "\n\n$statusSummary")
+        card("DNS diagnostics", diag)
+        val hist = AegisDroidVpnService.getUpdateHistory()
+        card("Update history", if (hist.isEmpty()) "No update history yet." else hist.takeLast(8).joinToString("\n"))
+
+        content.addView(Button(this).apply { text = "Manage trusted update source"; styleButton(this); setOnClickListener { showTrustedSourceDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = "Refresh blocklist (trusted source)"; styleButton(this); setOnClickListener { AegisDroidVpnService.triggerBlocklistRefresh(true); Toast.makeText(this@MainActivity, "Refresh requested (if trusted source enabled)", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = "Rollback to previous/asset blocklist"; styleButton(this); setOnClickListener { val ok = AegisDroidVpnService.rollbackBlocklist(); Toast.makeText(this@MainActivity, if (ok) "Rollback applied" else "Rollback failed", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+
+        card(getString(R.string.ad_blocking_limitations_title), getString(R.string.ad_blocking_limitations))
+        card(getString(R.string.ad_blocking_list_updated), getString(R.string.ad_blocking_never_block_essential))
+    }
+
+    private fun showTrustedSourceDialog() {
+        val current = AegisDroidVpnService.getConfiguredUpdateSource()
+        val enabled = AegisDroidVpnService.isUpdateEnabled()
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Trusted blocklist source")
+        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(12), dp(20), dp(4)) }
+        val info = TextView(this).apply {
+            text = "Only trusted HTTPS sources are allowed. No redirects. Downloaded configs are validated before use; failures keep/rollback to last known-good config. Do not add unverified third-party lists without verified licensing/permission."
+            textSize = 13f; setTextColor(mutedInk); setLineSpacing(dp(2).toFloat(), 1f)
+        }
+        container.addView(info)
+        val input = EditText(this).apply { hint = "https://trusted.example/ad_domains.json"; setText(current); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI }
+        container.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        val enableCheck = CheckBox(this).apply { text = "Enable automatic/triggered updates from this source"; isChecked = enabled || current.startsWith("https://") }
+        container.addView(enableCheck, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        builder.setView(container)
+        builder.setPositiveButton("Save") { _, _ ->
+            val url = input.text.toString().trim()
+            val en = enableCheck.isChecked
+            if (url.isNotEmpty() && !url.startsWith("https://")) {
+                Toast.makeText(this, "Only https:// URLs are allowed", Toast.LENGTH_LONG).show()
+                return@setPositiveButton
+            }
+            AegisDroidVpnService.setTrustedUpdateSource(if (url.isBlank()) null else url, en)
+            Toast.makeText(this, "Trusted source updated", Toast.LENGTH_SHORT).show()
+            render()
+        }
+        builder.setNeutralButton("Clear/Disable") { _, _ ->
+            AegisDroidVpnService.setTrustedUpdateSource(null, false)
+            Toast.makeText(this, "Trusted source cleared", Toast.LENGTH_SHORT).show()
+            render()
+        }
+        builder.setNegativeButton("Cancel", null)
+        builder.show()
+    }
+
+    private fun requestVpnPermission() {
+        val intent = VpnService.prepare(this)
+        if (intent != null) startActivityForResult(intent, 9001) else onVpnPermissionGranted()
+    }
+
+    private fun onVpnPermissionGranted() {
+        val intent = Intent(this, org.aegisdroid.app.adblock.AegisDroidVpnService::class.java)
+        intent.action = "org.aegisdroid.app.adblock.START"
+        startService(intent)
+        adBlockEnabled = true
+        adBlockVpnRunning = true
+        render()
+    }
+
+    private fun stopAdBlocking() {
+        val intent = Intent(this, org.aegisdroid.app.adblock.AegisDroidVpnService::class.java)
+        intent.action = "org.aegisdroid.app.adblock.STOP"
+        startService(intent)
+        adBlockEnabled = false
+        adBlockVpnRunning = false
+        render()
+    }
+
+    private fun clearAdBlockLogs() {
+        AegisDroidVpnService.clearLogs()
+        adBlockRecentBlocked.clear()
+        adBlockRecentAllowed.clear()
+        adBlockBlockedCount = 0
+        adBlockAllowedCount = 0
+        render()
+        Toast.makeText(this, "Logs cleared", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showBlocklistDialog() {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle(getString(R.string.ad_blocking_blocklist))
+        val entries = AegisDroidVpnService.getBlocklist()
+        if (entries.isEmpty()) {
+            builder.setMessage("No blocked domains.")
+            builder.setPositiveButton("OK") { _, _ -> }
+        } else {
+            val items = entries.map { it.domain }.toTypedArray()
+            builder.setItems(items) { _, which ->
+                val domain = items[which]
+                AegisDroidVpnService.removeFromBlocklist(domain)
+                Toast.makeText(this, getString(R.string.ad_blocking_removed), Toast.LENGTH_SHORT).show()
+                showBlocklistDialog()
+            }
+        }
+        builder.setNegativeButton("Cancel") { _, _ -> }
+        builder.setNeutralButton("Add Domain") { _, _ -> showAddDomainDialog(true) }
+        builder.show()
+    }
+
+    private fun showAllowlistDialog() {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle(getString(R.string.ad_blocking_allowlist))
+        val entries = AegisDroidVpnService.getAllowlist()
+        if (entries.isEmpty()) {
+            builder.setMessage("No allowed domains.")
+            builder.setPositiveButton("OK") { _, _ -> }
+        } else {
+            val items = entries.map { it.domain }.toTypedArray()
+            builder.setItems(items) { _, which ->
+                val domain = items[which]
+                AegisDroidVpnService.removeFromAllowlist(domain)
+                Toast.makeText(this, getString(R.string.ad_blocking_removed), Toast.LENGTH_SHORT).show()
+                showAllowlistDialog()
+            }
+        }
+        builder.setNegativeButton("Cancel") { _, _ -> }
+        builder.setNeutralButton("Add Domain") { _, _ -> showAddDomainDialog(false) }
+        builder.show()
+    }
+
+    private fun showAddDomainDialog(isBlocklist: Boolean) {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle(if (isBlocklist) getString(R.string.ad_blocking_add_to_blocklist) else getString(R.string.ad_blocking_add_to_allowlist))
+        val input = EditText(this)
+        input.hint = getString(R.string.ad_blocking_domain_hint)
+        input.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+        builder.setView(input)
+        builder.setPositiveButton(getString(R.string.ad_blocking_add)) { _, _ ->
+            val domain = input.text.toString().trim()
+            if (domain.isNotEmpty()) {
+                if (isBlocklist) AegisDroidVpnService.addToBlocklist(domain) else AegisDroidVpnService.addToAllowlist(domain)
+                Toast.makeText(this, getString(R.string.ad_blocking_added), Toast.LENGTH_SHORT).show()
+                if (isBlocklist) showBlocklistDialog() else showAllowlistDialog()
+            }
+        }
+        builder.setNegativeButton(getString(R.string.ad_blocking_cancel)) { _, _ -> }
+        builder.show()
+    }
+
 
     private data class InstalledApp(val label: String, val packageName: String, val system: Boolean,
                                     val icon: android.graphics.drawable.Drawable, val launchable: Boolean)

@@ -13,6 +13,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName '0.1.0'
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     bundle {
         language {
@@ -23,6 +24,22 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+            includeAndroidResources = false
+        }
+    }
+    sourceSets {
+        test {
+            java.srcDirs += 'src/test/kotlin'
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20231013'
 }
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
