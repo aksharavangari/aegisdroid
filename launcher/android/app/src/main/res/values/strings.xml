@@ -87,4 +87,53 @@ Evidence: %4$s
     <string name="ad_blocking_add">Add</string>
     <string name="ad_blocking_added">Added</string>
     <string name="ad_blocking_cancel">Cancel</string>
+
+    <!-- DNS Protection (Private DNS, no VPN) -->
+    <string name="dns_protection_title">DNS Protection</string>
+    <string name="dns_protection_provider_label">Provider</string>
+    <string name="dns_protection_provider_name">AdGuard DNS</string>
+    <string name="dns_protection_hostname_label">Hostname</string>
+    <string name="dns_protection_hostname">dns.adguard-dns.com</string>
+    <string name="dns_protection_status_label">Protection status</string>
+    <string name="dns_protection_status_setup_required">Setup required</string>
+    <string name="dns_protection_status_instructions_shown">Setup instructions shown</string>
+    <string name="dns_protection_status_user_confirmed">User confirmed enabled</string>
+    <string name="dns_protection_description">Blocks many known advertising and tracking domains using AdGuard DNS.</string>
+    <string name="dns_protection_no_vpn">No AegisDroid VPN is being used in this mode.</string>
+    <string name="dns_protection_setup">Set Up DNS</string>
+    <string name="dns_protection_copy_hostname">Copy Hostname</string>
+    <string name="dns_protection_test">Test DNS Connection</string>
+    <string name="dns_protection_disable">Disable DNS Protection</string>
+    <string name="dns_protection_setup_instructions">To enable AdGuard DNS protection:
+1. Tap "Set Up DNS" to open Android Private DNS settings.
+2. Select "Private DNS provider hostname".
+3. Enter: dns.adguard-dns.com
+4. Tap Save.
+
+AegisDroid cannot automatically configure Android Private DNS. You must save the hostname manually.</string>
+    <string name="dns_protection_disable_instructions">To disable Private DNS protection:
+1. Open Android Private DNS settings.
+2. Select "Automatic" or "Off".
+3. Save your choice.
+
+This does not start or use AegisDroid VPN.</string>
+    <string name="dns_protection_hostname_copied">Hostname copied to clipboard</string>
+    <string name="dns_protection_test_running">Testing DNS connection…</string>
+    <string name="dns_protection_test_success">DNS resolution works. Internet/DNS connectivity appears OK. Cannot confirm system Private DNS provider/hostname (Android does not expose this to apps). Verify dns.adguard-dns.com is set in Android Private DNS settings.</string>
+    <string name="dns_protection_test_failure">DNS resolution failed. Check your internet connection, Private DNS hostname, network settings, or captive portal.</string>
+    <string name="dns_protection_test_unavailable">Verification not available. Android apps cannot reliably verify the system Private DNS hostname/provider.</string>
+    <string name="dns_protection_limitations">AdGuard DNS may block many known ad and tracking domains, but not all advertisements are blocked. YouTube ads, first-party ads, and ads using other DNS methods (such as DoH in apps or hardcoded DNS) may still appear. No AegisDroid local VPN tunnel is used in this mode.</string>
+    <string name="dns_protection_open_settings_failed">Could not open Private DNS settings. Open Settings manually and navigate to Network &amp; internet > Private DNS.</string>
+    <string name="dns_protection_nav">DNS Protection</string>
+
+
+    <string name="dns_protection_enable">Enable Ad Blocking</string>
+    <string name="dns_protection_confirm">I\'ve configured Private DNS</string>
+    <string name="dns_protection_open_settings">Open Private DNS Settings</string>
+    <string name="dns_protection_manual_notice">Android requires manual confirmation in system settings. AegisDroid cannot silently enable or verify Private DNS.</string>
+    <string name="dns_protection_first_use_guide">Tap \"Enable Ad Blocking\" to set up AdGuard DNS once. You\'ll be guided to Android Private DNS settings to enter the hostname dns.adguard-dns.com. After saving in system settings, return and confirm setup. The hostname does not need to be entered again.</string>
+    <string name="dns_protection_setup_instructions_title">One-time setup steps</string>
+    <string name="dns_protection_enabled_info_title">Ad blocking enabled (user confirmed)</string>
+    <string name="dns_protection_enabled_info">You confirmed that Private DNS is configured with dns.adguard-dns.com. AdGuard DNS can block many known ad and tracking domains system-wide without using AegisDroid VPN. Android does not allow apps to silently enable or verify this setting, so protection depends on your system Private DNS configuration.</string>
+
 </resources>

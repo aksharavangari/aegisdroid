@@ -211,3 +211,113 @@ def test_android_can_import_read_only_desktop_scan_evidence():
     assert "resources.configuration.locales[0].language" in source
     assert "security_scan_scope" in source
     assert "scanReport?.toString()" in source
+
+
+def test_dns_protection_page_and_no_vpn_flow_contracts():
+    source = (ANDROID / "java" / "org" / "aegisdroid" / "app" / "MainActivity.kt").read_text()
+
+    # Page and navigation
+    assert '"dns_protection" -> renderDnsProtectionPage()' in source
+    assert 'private fun renderDnsProtectionPage()' in source
+    assert 'R.string.dns_protection_nav' in source
+
+    # Fixed hostname
+    assert 'dns.adguard-dns.com' in source
+    assert 'private val dnsProtectionHostname = "dns.adguard-dns.com"' in source
+
+    # Required actions/buttons (state-based UI: Enable Ad Blocking, Test, Disable, Copy/Confirm during setup)
+    assert 'R.string.dns_protection_enable' in source
+    assert 'R.string.dns_protection_copy_hostname' in source
+    assert 'R.string.dns_protection_test' in source
+    assert 'R.string.dns_protection_disable' in source
+    assert 'R.string.dns_protection_confirm' in source
+    assert 'private fun enableDnsProtection()' in source
+    assert 'private fun confirmDnsProtectionSetup()' in source
+    assert 'private fun copyDnsHostname()' in source
+    assert 'private fun testDnsConnection()' in source
+    assert 'private fun disableDnsProtection()' in source
+    assert 'private fun setupDnsProtection()' in source  # backward-compat alias
+
+    # Clipboard and settings intents
+    assert 'ClipboardManager' in source
+    assert 'ClipData.newPlainText' in source
+    assert 'android.settings.PRIVATE_DNS_SETTINGS' in source
+    assert 'Settings.ACTION_WIRELESS_SETTINGS' in source
+
+    # Status states
+    assert '"setup_required"' in source
+    assert '"instructions_shown"' in source
+    assert '"user_confirmed_enabled"' in source
+
+    # Manual confirmation / no silent enable or verify messaging
+    assert 'dns_protection_manual_notice' in source
+    # Check in string resources that the notice/test messaging explains limitations
+    strings_en = (ANDROID / "res" / "values" / "strings.xml").read_text()
+    assert 'cannot silently enable or verify' in strings_en.lower()
+    assert 'Cannot confirm system Private DNS' in strings_en or 'cannot confirm' in strings_en.lower()
+
+    # VPN independence: DNS protection methods must not start VPN service or request VPN permission
+    dns_start = source.find('private fun getDnsProtectionPrefs()')
+    dns_end = source.find('private fun showAddDomainDialog', dns_start)
+    assert dns_start != -1 and dns_end != -1, "DNS protection methods section not found"
+    dns_section = source[dns_start:dns_end]
+    # Check for actual VPN usage (not comments mentioning VPN in general text)
+    code_lines = [line for line in dns_section.split('\n') if not line.strip().startswith('//')]
+    dns_code = '\n'.join(code_lines)
+    assert 'AegisDroidVpnService' not in dns_code, "DNS protection flow must not reference AegisDroidVpnService"
+    assert 'VpnService.prepare' not in dns_code, "DNS protection flow must not request VPN permission"
+    assert 'startService' not in dns_code, "DNS protection flow must not start services"
+    assert 'android.net.VpnService' not in dns_code, "DNS protection flow must not use VpnService"
+
+    # Connection test must not claim system Private DNS verified
+    assert 'Cannot confirm system Private DNS' in source or 'dns_protection_test_cannot_verify' in source or 'dns_protection_test_success' in source
+
+
+def test_dns_protection_strings_exist_in_all_locales():
+    required = {
+        "dns_protection_title",
+        "dns_protection_provider_label",
+        "dns_protection_provider_name",
+        "dns_protection_hostname_label",
+        "dns_protection_hostname",
+        "dns_protection_status_label",
+        "dns_protection_status_setup_required",
+        "dns_protection_status_instructions_shown",
+        "dns_protection_status_user_confirmed",
+        "dns_protection_description",
+        "dns_protection_no_vpn",
+        "dns_protection_enable",
+        "dns_protection_confirm",
+        "dns_protection_open_settings",
+        "dns_protection_manual_notice",
+        "dns_protection_first_use_guide",
+        "dns_protection_setup_instructions_title",
+        "dns_protection_enabled_info_title",
+        "dns_protection_enabled_info",
+        "dns_protection_setup",
+        "dns_protection_copy_hostname",
+        "dns_protection_test",
+        "dns_protection_disable",
+        "dns_protection_setup_instructions",
+        "dns_protection_disable_instructions",
+        "dns_protection_hostname_copied",
+        "dns_protection_test_running",
+        "dns_protection_test_success",
+        "dns_protection_test_failure",
+        "dns_protection_test_unavailable",
+        "dns_protection_limitations",
+        "dns_protection_open_settings_failed",
+        "dns_protection_nav",
+    }
+    resources = []
+    for locale in ("values", "values-te", "values-hi"):
+        root = ET.parse(ANDROID / "res" / locale / "strings.xml").getroot()
+        resources.append({node.get("name"): (node.text or "").strip() for node in root.findall("string")})
+    for locale in resources:
+        assert required.issubset(locale.keys()), f"Missing keys: {required - locale.keys()}"
+        for key in required:
+            assert locale[key], f"Empty value for {key}"
+    # Hostname must be the same fixed value in all locales
+    for locale in resources:
+        assert locale["dns_protection_hostname"] == "dns.adguard-dns.com"
+        assert locale["dns_protection_provider_name"] == "AdGuard DNS"

@@ -88,4 +88,53 @@
     <string name="ad_blocking_add">జోడించండి</string>
     <string name="ad_blocking_added">జోడించబడినది</string>
     <string name="ad_blocking_cancel">రద్దు చేయండి</string>
+
+    <!-- DNS Protection (Private DNS, no VPN) -->
+    <string name="dns_protection_title">DNS రక్షణ</string>
+    <string name="dns_protection_provider_label">ప్రొవైడర్</string>
+    <string name="dns_protection_provider_name">AdGuard DNS</string>
+    <string name="dns_protection_hostname_label">హోస్ట్‌నేమ్</string>
+    <string name="dns_protection_hostname">dns.adguard-dns.com</string>
+    <string name="dns_protection_status_label">రక్షణ స్థితి</string>
+    <string name="dns_protection_status_setup_required">సెటప్ అవసరం</string>
+    <string name="dns_protection_status_instructions_shown">సెటప్ సూచనలు చూపబడ్డాయి</string>
+    <string name="dns_protection_status_user_confirmed">వినియోగదారు ప్రారంభించినట్లు నిర్ధారించారు</string>
+    <string name="dns_protection_description">AdGuard DNS ఉపయోగించి తెలిసిన అనేక ప్రకటన మరియు ట్రాకింగ్ డొమైన్‌లను బ్లాక్ చేస్తుంది.</string>
+    <string name="dns_protection_no_vpn">ఈ మోడ్‌లో AegisDroid VPN ఉపయోగించబడదు.</string>
+    <string name="dns_protection_setup">DNS సెటప్ చేయండి</string>
+    <string name="dns_protection_copy_hostname">హోస్ట్‌నేమ్ కాపీ చేయండి</string>
+    <string name="dns_protection_test">DNS కనెక్షన్ పరీక్షించండి</string>
+    <string name="dns_protection_disable">DNS రక్షణ నిలిపివేయండి</string>
+    <string name="dns_protection_setup_instructions">AdGuard DNS రక్షణను ప్రారంభించడానికి:
+1. Android ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవడానికి "DNS సెటప్ చేయండి" నొక్కండి.
+2. "ప్రైవేట్ DNS ప్రొవైడర్ హోస్ట్‌నేమ్" ఎంచుకోండి.
+3. నమోదు చేయండి: dns.adguard-dns.com
+4. సేవ్ నొక్కండి.
+
+AegisDroid Android ప్రైవేట్ DNSని స్వయంచాలకంగా కాన్ఫిగర్ చేయలేదు. మీరు హోస్ట్‌నేమ్‌ను మాన్యువల్‌గా సేవ్ చేయాలి.</string>
+    <string name="dns_protection_disable_instructions">ప్రైవేట్ DNS రక్షణను నిలిపివేయడానికి:
+1. Android ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవండి.
+2. "ఆటోమేటిక్" లేదా "ఆఫ్" ఎంచుకోండి.
+3. మీ ఎంపికను సేవ్ చేయండి.
+
+ఇది AegisDroid VPNని ప్రారంభించదు లేదా ఉపయోగించదు.</string>
+    <string name="dns_protection_hostname_copied">హోస్ట్‌నేమ్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది</string>
+    <string name="dns_protection_test_running">DNS కనెక్షన్ పరీక్షిస్తోంది…</string>
+    <string name="dns_protection_test_success">DNS రిజల్యూషన్ పనిచేస్తోంది. ఇంటర్నెట్/DNS కనెక్టివిటీ సరైనదిగా కనిపిస్తోంది. సిస్టమ్ ప్రైవేట్ DNS ప్రొవైడర్/హోస్ట్‌నేమ్‌ను నిర్ధారించలేము (Android యాప్‌లకు ఇది బహిర్గతం కాదు). Android ప్రైవేట్ DNS సెట్టింగ్‌లలో dns.adguard-dns.com సెట్ చేయబడిందో ధృవీకరించండి.</string>
+    <string name="dns_protection_test_failure">DNS రిజల్యూషన్ విఫలమైంది. మీ ఇంటర్నెట్ కనెక్షన్, ప్రైవేట్ DNS హోస్ట్‌నేమ్, నెట్‌వర్క్ సెట్టింగ్‌లు లేదా క్యాప్టివ్ పోర్టల్‌ను తనిఖీ చేయండి.</string>
+    <string name="dns_protection_test_unavailable">ధృవీకరణ అందుబాటులో లేదు. Android యాప్‌లు సిస్టమ్ ప్రైవేట్ DNS హోస్ట్‌నేమ్/ప్రొవైడర్‌ను నమ్మకంగా ధృవీకరించలేవు.</string>
+    <string name="dns_protection_limitations">AdGuard DNS అనేక తెలిసిన ప్రకటన మరియు ట్రాకింగ్ డొమైన్‌లను బ్లాక్ చేయవచ్చు, కానీ అన్ని ప్రకటనలు బ్లాక్ కావు. YouTube ప్రకటనలు, మొదటి-పక్ష ప్రకటనలు, మరియు ఇతర DNS పద్ధతులు (యాప్‌లలో DoH లేదా హార్డ్‌కోడ్ చేసిన DNS వంటివి) ఉపయోగించే ప్రకటనలు ఇంకా కనిపించవచ్చు. ఈ మోడ్‌లో AegisDroid లోకల్ VPN టన్నెల్ ఉపయోగించబడదు.</string>
+    <string name="dns_protection_open_settings_failed">ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవలేకపోయింది. సెట్టింగ్‌లను మాన్యువల్‌గా తెరిచి Network &amp; internet > Private DNSకి వెళ్లండి.</string>
+    <string name="dns_protection_nav">DNS రక్షణ</string>
+
+
+    <string name="dns_protection_enable">యాడ్ బ్లాకింగ్ ప్రారంభించండి</string>
+    <string name="dns_protection_confirm">నేను ప్రైవేట్ DNSని కాన్ఫిగర్ చేశాను</string>
+    <string name="dns_protection_open_settings">ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవండి</string>
+    <string name="dns_protection_manual_notice">Android సిస్టమ్ సెట్టింగ్‌లలో మాన్యువల్ నిర్ధారణ అవసరం. AegisDroid ప్రైవేట్ DNSని స్వయంచాలకంగా ప్రారంభించలేదు లేదా ధృవీకరించలేదు.</string>
+    <string name="dns_protection_first_use_guide">AdGuard DNSని ఒకసారి సెటప్ చేయడానికి \"యాడ్ బ్లాకింగ్ ప్రారంభించండి\" నొక్కండి. dns.adguard-dns.com హోస్ట్‌నేమ్‌ను నమోదు చేయడానికి Android ప్రైవేట్ DNS సెట్టింగ్‌లకు మార్గనిర్దేశం చేయబడుతుంది. సిస్టమ్ సెట్టింగ్‌లలో సేవ్ చేసిన తర్వాత, తిరిగి వచ్చి సెటప్‌ను నిర్ధారించండి. హోస్ట్‌నేమ్‌ను మళ్లీ నమోదు చేయాల్సిన అవసరం లేదు.</string>
+    <string name="dns_protection_setup_instructions_title">ఒకసారి సెటప్ దశలు</string>
+    <string name="dns_protection_enabled_info_title">యాడ్ బ్లాకింగ్ ప్రారంభించబడింది (వినియోగదారు నిర్ధారించారు)</string>
+    <string name="dns_protection_enabled_info">dns.adguard-dns.comతో ప్రైవేట్ DNS కాన్ఫిగర్ చేయబడిందని మీరు నిర్ధారించారు. AdGuard DNS AegisDroid VPN ఉపయోగించకుండా సిస్టమ్-వ్యాప్తంగా అనేక తెలిసిన ప్రకటన మరియు ట్రాకింగ్ డొమైన్‌లను బ్లాక్ చేయగలదు. Android యాప్‌లకు ఈ సెట్టింగ్‌ను స్వయంచాలకంగా ప్రారంభించడానికి లేదా ధృవీకరించడానికి అనుమతించదు, కాబట్టి రక్షణ మీ సిస్టమ్ ప్రైవేట్ DNS కాన్ఫిగరేషన్‌పై ఆధారపడి ఉంటుంది.</string>
+
 </resources>

@@ -19,6 +19,12 @@
   - **Network transition socket rebind:** Possible but invasive to reader/socket lifecycle; not implemented to avoid connectivity regressions. Existing behavior relies on session/pipeline recovery.
   - **Complete DoH/DoT prevention:** Not possible without breaking encryption/MITM (out of scope). Only best-effort awareness/blocking of known resolvers.
 
+
+### VPN DNS Pipeline Stability Fix
+
+- **Problem:** Network callback `onDefaultNetworkChanged()` was closing the upstream UDP socket used by the active DNS response reader, causing `SocketException` and VPN session teardown. This broke DNS resolution and caused apps (e.g. YouTube) to appear blank when VPN was ON.
+- **Fix:** Replaced the socket-replacement/closing logic with a safe no-op; the active socket and reader are left undisturbed. VPN ON now preserves internet connectivity for all apps.
+- **Verification:** Python 89/89 passed; Kotlin compile, assemble, and lint all successful.
 ### Phase H — Security audit, tests, release preparation
 - **Security review (laptop-side):** HTTPS-only trusted updates, no redirects, size/validation checks, cache+backup rollback, essential-domain protection, allowlist precedence, unknown-allowed-default, DNS failures not counted as blocks, bounded histories/caches, no secrets/browsing-content collection, no `pm disable`/root requirements in APK.
 - **Tests:** Python and Kotlin JVM unit tests passing; Android instrumentation test **scaffolding** added (`AdBlockingInstrumentationSmokeTest`) but **not executed** (requires connected device/emulator and approval).

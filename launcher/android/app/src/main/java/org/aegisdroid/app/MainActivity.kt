@@ -2,6 +2,8 @@ package org.aegisdroid.app
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,24 +11,29 @@ import android.content.pm.PermissionInfo
 import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
-import android.provider.OpenableColumns
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import org.aegisdroid.app.adblock.AegisDroidVpnService
 import org.aegisdroid.app.adblock.DomainEntry
 import org.json.JSONObject
-import java.text.DateFormat
 import java.io.ByteArrayOutputStream
+import java.net.InetAddress
+import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -60,6 +67,12 @@ class MainActivity : Activity() {
     private var adBlockAllowedCount = 0L
     private var adBlockRecentBlocked = mutableListOf<String>()
     private var adBlockRecentAllowed = mutableListOf<String>()
+
+    // DNS Protection (Private DNS, no VPN)
+    private val dnsProtectionHostname = "dns.adguard-dns.com"
+    private var dnsProtectionTestResult = "none" // none, running, success, failure, unavailable
+    private var dnsProtectionTestMessage = ""
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun attachBaseContext(newBase: Context) {
         val selected = newBase.getSharedPreferences("aegis_settings", MODE_PRIVATE).getString("language", "system")
@@ -166,6 +179,7 @@ class MainActivity : Activity() {
             "adblocking" -> renderAdBlockingPage()
             "oem_protection" -> renderOemProtectionPage()
             "browser_protection" -> renderBrowserProtectionPage()
+            "dns_protection" -> renderDnsProtectionPage()
         }
     }
 
@@ -230,7 +244,7 @@ class MainActivity : Activity() {
             Triple(getString(R.string.nav_more), R.drawable.ic_nav_more, "more")
         )
         tabs.forEach { (label, icon, destination) ->
-            val selected = if (destination == "more") page in setOf("dashboard", "device", "history", "performance") else page == destination
+            val selected = if (destination == "more") page in setOf("dashboard", "device", "history", "performance", "dns_protection") else page == destination
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -271,8 +285,9 @@ class MainActivity : Activity() {
 
     private fun showMoreNavigation() {
         val labels = arrayOf(getString(R.string.dashboard), getString(R.string.app_drawer),
-            getString(R.string.device), getString(R.string.history), getString(R.string.performance))
-        val destinations = arrayOf("dashboard", "drawer", "device", "history", "performance")
+            getString(R.string.device), getString(R.string.history), getString(R.string.performance),
+            getString(R.string.dns_protection_nav))
+        val destinations = arrayOf("dashboard", "drawer", "device", "history", "performance", "dns_protection")
         android.app.AlertDialog.Builder(this).setTitle(R.string.nav_more).setItems(labels) { _, index ->
             page = destinations[index]
             render()
@@ -1558,6 +1573,250 @@ class MainActivity : Activity() {
         builder.setNegativeButton("Cancel") { _, _ -> }
         builder.setNeutralButton("Add Domain") { _, _ -> showAddDomainDialog(false) }
         builder.show()
+    }
+
+    // ============================================================
+    // DNS Protection (Private DNS, no VPN) - AdGuard DNS
+    // ============================================================
+
+    private fun getDnsProtectionPrefs() = getSharedPreferences("aegis_settings", MODE_PRIVATE)
+
+    private fun getDnsProtectionStatus(): String =
+        getDnsProtectionPrefs().getString("dns_protection_status", "setup_required") ?: "setup_required"
+
+    private fun setDnsProtectionStatus(status: String) {
+        getDnsProtectionPrefs().edit().putString("dns_protection_status", status).apply()
+    }
+
+    private fun dnsProtectionStatusLabel(status: String): String = when (status) {
+        "instructions_shown" -> getString(R.string.dns_protection_status_instructions_shown)
+        "user_confirmed_enabled" -> getString(R.string.dns_protection_status_user_confirmed)
+        else -> getString(R.string.dns_protection_status_setup_required)
+    }
+
+    private fun renderDnsProtectionPage() {
+        heading(getString(R.string.dns_protection_title))
+        languageButton()
+
+        val status = getDnsProtectionStatus()
+
+        // Status card - always visible
+        card(getString(R.string.dns_protection_status_label), dnsProtectionStatusLabel(status))
+
+        // Provider info
+        val providerBody = "${getString(R.string.dns_protection_provider_label)}: ${getString(R.string.dns_protection_provider_name)}\n" +
+            "${getString(R.string.dns_protection_hostname_label)}: $dnsProtectionHostname\n\n" +
+            getString(R.string.dns_protection_description)
+        card(getString(R.string.dns_protection_provider_name), providerBody)
+
+        // No VPN + limitations + manual confirmation notice
+        card(getString(R.string.dns_protection_no_vpn),
+            getString(R.string.dns_protection_manual_notice) + "\n\n" + getString(R.string.dns_protection_limitations))
+
+        when (status) {
+            "user_confirmed_enabled" -> renderDnsProtectionEnabled()
+            "instructions_shown" -> renderDnsProtectionSetupPending()
+            else -> renderDnsProtectionSetupRequired()
+        }
+
+        // Test result (if any)
+        val testResultText = when (dnsProtectionTestResult) {
+            "running" -> getString(R.string.dns_protection_test_running)
+            "success" -> dnsProtectionTestMessage.ifBlank { getString(R.string.dns_protection_test_success) }
+            "failure" -> dnsProtectionTestMessage.ifBlank { getString(R.string.dns_protection_test_failure) }
+            "unavailable" -> getString(R.string.dns_protection_test_unavailable)
+            else -> null
+        }
+        if (testResultText != null) {
+            card(getString(R.string.dns_protection_test), testResultText)
+        }
+    }
+
+    private fun renderDnsProtectionSetupRequired() {
+        // First-time: simple Enable Ad Blocking flow
+        card(getString(R.string.dns_protection_enable), getString(R.string.dns_protection_first_use_guide))
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_enable)
+            styleButton(this, primary = true)
+            setOnClickListener { enableDnsProtection() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+    }
+
+    private fun renderDnsProtectionSetupPending() {
+        // Guided setup in progress: hostname shown for one-time copy, confirm when done
+        val hostnameCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+        }
+        hostnameCard.addView(TextView(this).apply {
+            text = getString(R.string.dns_protection_hostname_label)
+            textSize = 12f
+            setTextColor(mutedInk)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        hostnameCard.addView(TextView(this).apply {
+            text = dnsProtectionHostname
+            textSize = 18f
+            setTextColor(ink)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(4), 0, dp(8))
+        })
+        content.addView(hostnameCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        card(getString(R.string.dns_protection_setup_instructions_title), getString(R.string.dns_protection_setup_instructions))
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_copy_hostname)
+            styleButton(this)
+            setOnClickListener { copyDnsHostname() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_open_settings)
+            styleButton(this)
+            setOnClickListener { openPrivateDnsSettings() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_confirm)
+            styleButton(this, primary = true)
+            setOnClickListener { confirmDnsProtectionSetup() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_test)
+            styleButton(this)
+            setOnClickListener { testDnsConnection() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+    }
+
+    private fun renderDnsProtectionEnabled() {
+        // After setup: show status and Test Connection; hostname not needed again
+        card(getString(R.string.dns_protection_enabled_info_title), getString(R.string.dns_protection_enabled_info))
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_test)
+            styleButton(this, primary = true)
+            setOnClickListener { testDnsConnection() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.dns_protection_disable)
+            styleButton(this)
+            setOnClickListener { disableDnsProtection() }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+    }
+
+    private fun enableDnsProtection() {
+        // First use: guide user to configure dns.adguard-dns.com once - does NOT start VPN or auto-configure
+        setDnsProtectionStatus("instructions_shown")
+        Toast.makeText(this, getString(R.string.dns_protection_setup_instructions), Toast.LENGTH_LONG).show()
+        openPrivateDnsSettings()
+        render()
+    }
+
+    private fun confirmDnsProtectionSetup() {
+        // User attestation only - app cannot verify system Private DNS
+        setDnsProtectionStatus("user_confirmed_enabled")
+        Toast.makeText(this, getString(R.string.dns_protection_status_user_confirmed), Toast.LENGTH_SHORT).show()
+        render()
+    }
+
+    // Keep setupDnsProtection as alias for backward compatibility with any references
+    private fun setupDnsProtection() {
+        val current = getDnsProtectionStatus()
+        if (current == "instructions_shown") {
+            confirmDnsProtectionSetup()
+        } else {
+            enableDnsProtection()
+        }
+    }
+
+    private fun copyDnsHostname() {
+        try {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("DNS Hostname", dnsProtectionHostname))
+            Toast.makeText(this, getString(R.string.dns_protection_hostname_copied), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.settings_unavailable), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openPrivateDnsSettings() {
+        // Try specific Private DNS settings intents with fallbacks (API/device dependent)
+        val intents = mutableListOf<Intent>()
+        // Android 9+ may support this action string on some devices
+        intents.add(Intent("android.settings.PRIVATE_DNS_SETTINGS"))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Some devices route wireless settings to network; try network settings
+            intents.add(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+        }
+        intents.add(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+        intents.add(Intent(Settings.ACTION_SETTINGS))
+        for (intent in intents) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                return
+            } catch (_: Exception) { }
+        }
+        Toast.makeText(this, getString(R.string.dns_protection_open_settings_failed), Toast.LENGTH_LONG).show()
+    }
+
+    private fun testDnsConnection() {
+        dnsProtectionTestResult = "running"
+        dnsProtectionTestMessage = ""
+        render()
+        Thread {
+            var result = "failure"
+            var message = ""
+            try {
+                // Check general network connectivity hint
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                val hasNetwork = if (cm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val network = cm.activeNetwork
+                    val caps = if (network != null) cm.getNetworkCapabilities(network) else null
+                    caps != null && (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+                } else {
+                    @Suppress("DEPRECATION")
+                    cm?.activeNetworkInfo?.isConnected == true
+                }
+
+                // DNS resolution check (general connectivity, cannot verify system Private DNS provider)
+                try {
+                    val addresses = InetAddress.getAllByName("google.com")
+                    if (addresses.isNotEmpty()) {
+                        result = "success"
+                        message = getString(R.string.dns_protection_test_success)
+                    } else {
+                        result = "failure"
+                        message = getString(R.string.dns_protection_test_failure)
+                    }
+                } catch (_: Exception) {
+                    result = if (hasNetwork) "failure" else "failure"
+                    message = getString(R.string.dns_protection_test_failure)
+                }
+            } catch (_: Exception) {
+                result = "unavailable"
+                message = getString(R.string.dns_protection_test_unavailable)
+            }
+            mainHandler.post {
+                dnsProtectionTestResult = result
+                dnsProtectionTestMessage = message
+                // Do NOT set status to verified/active - cannot confirm system Private DNS
+                render()
+            }
+        }.start()
+    }
+
+    private fun disableDnsProtection() {
+        // Guide user to disable in system settings; clear in-app confirmation
+        // Does NOT start or stop any VPN service
+        setDnsProtectionStatus("setup_required")
+        Toast.makeText(this, getString(R.string.dns_protection_disable_instructions), Toast.LENGTH_LONG).show()
+        openPrivateDnsSettings()
+        render()
     }
 
     private fun showAddDomainDialog(isBlocklist: Boolean) {
