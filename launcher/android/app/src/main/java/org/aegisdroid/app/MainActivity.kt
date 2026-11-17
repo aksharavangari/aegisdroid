@@ -151,7 +151,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (::content.isInitialized) {
             if (!appsLoaded && !appsLoading) requestAppsLoad(force = false)
-            render()
+            // Avoid unnecessary full rebuild/focus loss on resume; async load completion will render if needed.
         }
     }
 
@@ -195,7 +195,37 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun captureFocusKey(): String? {
+        val focused = currentFocus ?: return null
+        val tag = focused.tag
+        return if (tag is String && tag.startsWith("focus:")) tag else null
+    }
+
+    private fun restoreFocusByKey(key: String?) {
+        if (key.isNullOrBlank()) return
+        val root = window?.decorView ?: return
+        val target = findViewWithFocusKey(root, key) ?: return
+        if (!target.isShown || !target.isFocusable || !target.isEnabled) return
+        target.requestFocus()
+        if (target is EditText) {
+            val len = target.text?.length ?: 0
+            target.setSelection(len)
+        }
+    }
+
+    private fun findViewWithFocusKey(view: View, key: String): View? {
+        if (view.tag == key) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val found = findViewWithFocusKey(view.getChildAt(i), key)
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
     private fun render() {
+        val focusKey = captureFocusKey()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageBackground)
@@ -227,6 +257,7 @@ class MainActivity : Activity() {
             "browser_protection" -> renderBrowserProtectionPage()
             "dns_protection" -> renderDnsProtectionPage()
         }
+        restoreFocusByKey(focusKey)
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -343,6 +374,7 @@ class MainActivity : Activity() {
                 setPadding(dp(3), dp(4), dp(3), dp(3))
                 val normalBg = if (selected) 0xff1c4058.toInt() else android.graphics.Color.TRANSPARENT
                 background = focusAwareBackground(normalBg, radiusDp = 12, focusedStrokeColor = accent)
+                tag = "focus:nav:$destination"
                 setOnClickListener {
                     if (destination == "more") showMoreNavigation()
                     else if (page != destination) { page = destination; render() }
@@ -405,7 +437,7 @@ class MainActivity : Activity() {
 
 
 
-    private fun createSearchField(): EditText = EditText(this).apply {
+    private fun createSearchField(focusKey: String? = null): EditText = EditText(this).apply {
         hint = getString(R.string.search)
         setSingleLine(true)
         imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -413,16 +445,18 @@ class MainActivity : Activity() {
         setText(filter)
         setPadding(dp(14), dp(8), dp(14), dp(8))
         minHeight = dp(52)
+        isFocusable = true
+        isFocusableInTouchMode = true
         background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_light).toInt(), 16)
         val searchIcon = getDrawable(android.R.drawable.ic_menu_search)?.mutate()
         searchIcon?.setTint(mutedInk)
         setCompoundDrawablesWithIntrinsicBounds(searchIcon, null, null, null)
         compoundDrawablePadding = dp(10)
+        if (focusKey != null) tag = focusKey
         setOnEditorActionListener { view, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
                 (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
                     .hideSoftInputFromWindow(view.windowToken, 0)
-                view.clearFocus()
                 true
             } else false
         }
@@ -446,6 +480,7 @@ class MainActivity : Activity() {
                 isFocusable = true
                 isFocusableInTouchMode = false
                 contentDescription = label
+                tag = "focus:filter:$value"
                 setOnClickListener {
                     appFilter = value
                     updateFilterStyles()
@@ -558,7 +593,7 @@ class MainActivity : Activity() {
             styleButton(this)
             setOnClickListener { page = "drawer"; render() }
         }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
-        val search = createSearchField()
+        val search = createSearchField("focus:search:$page")
         content.addView(search, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         val filters = LinearLayout(this).apply { gravity = Gravity.CENTER }
         content.addView(filters)
@@ -603,7 +638,7 @@ class MainActivity : Activity() {
 
     private fun appDrawerPage() {
         heading(getString(R.string.app_drawer)); languageButton()
-        val search = createSearchField()
+        val search = createSearchField("focus:search:$page")
         content.addView(search, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         val filters = LinearLayout(this).apply { gravity = Gravity.CENTER }
         content.addView(filters)
@@ -680,6 +715,7 @@ class MainActivity : Activity() {
         row.isFocusableInTouchMode = false
         row.background = if (app.launchable) focusAwareBackground(-1, radiusDp = 16, focusedStrokeColor = accent) else roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
         row.contentDescription = if (app.launchable) getString(R.string.open_app_accessibility, app.label) else app.label
+        row.tag = "focus:app:${app.packageName}"
         if (app.launchable) row.setOnClickListener { launchApp(app.packageName) }
         parent.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
     }
@@ -697,6 +733,7 @@ class MainActivity : Activity() {
                 background = focusAwareBackground(-1, radiusDp = 16, focusedStrokeColor = accent)
                 setPadding(dp(5), dp(10), dp(5), dp(9))
                 contentDescription = getString(R.string.open_app_accessibility, app.label)
+                tag = "focus:app:${app.packageName}"
                 setOnClickListener { launchApp(app.packageName) }
                 val icon = ImageView(this@MainActivity).apply {
                     setImageDrawable(app.icon); contentDescription = null; scaleType = ImageView.ScaleType.FIT_CENTER
