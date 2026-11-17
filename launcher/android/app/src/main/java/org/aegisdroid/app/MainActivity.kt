@@ -266,12 +266,53 @@ class MainActivity : Activity() {
             stroke?.let { setStroke(dp(1), it) }
         }
 
+    private fun focusAwareBackground(
+        normalColor: Int,
+        radiusDp: Int = 14,
+        normalStroke: Int? = null,
+        focusedColor: Int? = null,
+        focusedStrokeColor: Int = accent
+    ): android.graphics.drawable.Drawable {
+        val normal = roundedBackground(normalColor, normalStroke, radiusDp)
+        val focused = roundedBackground(focusedColor ?: normalColor, focusedStrokeColor, radiusDp).apply {
+            setStroke(dp(3), focusedStrokeColor)
+        }
+        val pressed = roundedBackground(focusedColor ?: normalColor, focusedStrokeColor, radiusDp).apply {
+            setStroke(dp(2), focusedStrokeColor)
+        }
+        return android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), focused)
+            addState(intArrayOf(android.R.attr.state_pressed), pressed)
+            addState(intArrayOf(), normal)
+        }
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_UP) {
+            when (event.keyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                android.view.KeyEvent.KEYCODE_ENTER,
+                android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    val focused = currentFocus
+                    if (focused != null && focused.isClickable) {
+                        focused.performClick()
+                        return true
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private fun styleButton(button: Button, primary: Boolean = false) {
         button.isAllCaps = false
         button.textSize = 15f
         button.minHeight = dp(48)
         button.setPadding(dp(16), dp(10), dp(16), dp(10))
-        button.backgroundTintList = ColorStateList.valueOf(if (primary) ink else this@MainActivity.getColorCompat(R.color.color_card_light).toInt())
+        button.isFocusable = true
+        button.isFocusableInTouchMode = false
+        val base = if (primary) ink else this@MainActivity.getColorCompat(R.color.color_card_light).toInt()
+        button.background = focusAwareBackground(base, radiusDp = 14, focusedStrokeColor = accent)
         button.setTextColor(if (primary) -1 else ink)
     }
 
@@ -296,10 +337,12 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
+                isFocusableInTouchMode = false
                 isSelected = selected
                 contentDescription = label
                 setPadding(dp(3), dp(4), dp(3), dp(3))
-                background = if (selected) roundedBackground(0xff1c4058.toInt(), radiusDp = 12) else null
+                val normalBg = if (selected) 0xff1c4058.toInt() else android.graphics.Color.TRANSPARENT
+                background = focusAwareBackground(normalBg, radiusDp = 12, focusedStrokeColor = accent)
                 setOnClickListener {
                     if (destination == "more") showMoreNavigation()
                     else if (page != destination) { page = destination; render() }
@@ -401,6 +444,7 @@ class MainActivity : Activity() {
                 setPadding(dp(5), dp(8), dp(5), dp(8))
                 isClickable = true
                 isFocusable = true
+                isFocusableInTouchMode = false
                 contentDescription = label
                 setOnClickListener {
                     appFilter = value
@@ -422,7 +466,8 @@ class MainActivity : Activity() {
             chip.isSelected = selected
             chip.setTextColor(if (selected) -1 else ink)
             chip.setTypeface(chip.typeface, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            chip.background = if (selected) roundedBackground(ink, radiusDp = 12) else null
+            val normal = if (selected) ink else android.graphics.Color.TRANSPARENT
+            chip.background = focusAwareBackground(normal, radiusDp = 12, focusedStrokeColor = accent)
         }
     }
 
@@ -605,7 +650,6 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
             setPadding(dp(14), dp(11), dp(14), dp(11))
         }
         row.addView(ImageView(this).apply { setImageDrawable(app.icon); contentDescription = null }, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -633,6 +677,8 @@ class MainActivity : Activity() {
         row.addView(text, LinearLayout.LayoutParams(0, -2, 1f))
         row.isClickable = app.launchable
         row.isFocusable = app.launchable
+        row.isFocusableInTouchMode = false
+        row.background = if (app.launchable) focusAwareBackground(-1, radiusDp = 16, focusedStrokeColor = accent) else roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
         row.contentDescription = if (app.launchable) getString(R.string.open_app_accessibility, app.label) else app.label
         if (app.launchable) row.setOnClickListener { launchApp(app.packageName) }
         parent.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
@@ -647,7 +693,8 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
-                background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
+                isFocusableInTouchMode = false
+                background = focusAwareBackground(-1, radiusDp = 16, focusedStrokeColor = accent)
                 setPadding(dp(5), dp(10), dp(5), dp(9))
                 contentDescription = getString(R.string.open_app_accessibility, app.label)
                 setOnClickListener { launchApp(app.packageName) }
