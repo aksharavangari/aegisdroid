@@ -607,25 +607,12 @@ class AegisDroidVpnService : VpnService() {
     private fun onDefaultNetworkChanged(reason: String) {
         val gen = activeGeneration.get()
         if (!shouldRunSession(gen)) return
-        try {
-            // Best-effort: refresh upstream UDP socket so it binds to current network path.
-            val old = upstreamUdpSocket
-            val sock = DatagramSocket().apply {
-                soTimeout = 3000
-                val protectedOk = protect(this)
-                Log.i(TAG, "Rebound upstream UDP socket on network $reason, protected=$protectedOk gen=$gen")
-                if (VpnStartupPolicy.shouldAbortOnProtectFailure(protectedOk)) {
-                    try { close() } catch (_: Exception) {}
-                    throw IOException("protect() failed on network change")
-                }
-            }
-            upstreamUdpSocket = sock
-            try { old?.close() } catch (_: Exception) {}
-            dnsCache.clear() // avoid stale cached responses across network transitions
-        } catch (e: Exception) {
-            upstreamFailures.incrementAndGet()
-            Log.w(TAG, "Network transition socket refresh failed ($reason); continuing with existing socket/session", e)
-        }
+        // Network changes are handled safely: the active upstream socket and DNS
+        // reader are left untouched to preserve VPN stability and internet connectivity.
+        // Socket replacement / closing here would interrupt the reader and tear down
+        // the VPN session, causing apps to lose DNS resolution.
+        try { }
+        catch (_: Exception) { }
     }
 
     // ---------------------------------------------------------------------

@@ -189,4 +189,58 @@ class DnsFilteringEngineTest {
         assertTrue(d.shouldForward)
         assertEquals("invalid-domain-forward", d.reason)
     }
+
+    @Test
+    fun `essential domains and subdomains are always forwarded even if in blocklist`() {
+        val block = mapOf(
+            "google.com" to entry("google.com"),
+            "adservice.google.com" to entry("adservice.google.com"),
+            "analytics.google.com" to entry("analytics.google.com"),
+            "youtube.com" to entry("youtube.com"),
+            "googlevideo.com" to entry("googlevideo.com"),
+            "googleapis.com" to entry("googleapis.com"),
+            "ytimg.com" to entry("ytimg.com"),
+            "gstatic.com" to entry("gstatic.com"),
+            "accounts.google.com" to entry("accounts.google.com"),
+            "icloud.com" to entry("icloud.com")
+        )
+        val domains = listOf(
+            "www.google.com", "adservice.google.com", "analytics.google.com", "play.google.com",
+            "youtube.com", "www.youtube.com", "m.youtube.com",
+            "googlevideo.com", "r4---sn-a5mek.googlevideo.com", "manifest.googlevideo.com",
+            "googleapis.com", "youtubei.googleapis.com", "maps.googleapis.com",
+            "i.ytimg.com", "s.ytimg.com",
+            "www.gstatic.com", "accounts.google.com",
+            "www.icloud.com"
+        )
+        for (d in domains) {
+            val res = DnsFilterEngine.decide(d, emptySet(), block)
+            assertTrue("expected forward for essential $d but got ${res.kind}/${res.reason}", res.shouldForward)
+            assertFalse("must not block essential $d", res.shouldBlock)
+            assertEquals("essential precedence expected for $d", FilterDecisionKind.ALLOW_ESSENTIAL, res.kind)
+        }
+    }
+
+    @Test
+    fun `allowlist precedence forwards blocked domains and subdomains`() {
+        val allow = setOf("safe.example.com", "tracker.example.org")
+        val block = mapOf(
+            "safe.example.com" to entry("safe.example.com"),
+            "sub.safe.example.com" to entry("sub.safe.example.com"),
+            "tracker.example.org" to entry("tracker.example.org", category = "tracking"),
+            "ads.other.com" to entry("ads.other.com")
+        )
+        val a = DnsFilterEngine.decide("safe.example.com", allow, block)
+        assertEquals(FilterDecisionKind.ALLOW_ALLOWLIST, a.kind)
+        assertTrue(a.shouldForward)
+        val b = DnsFilterEngine.decide("deep.sub.safe.example.com", allow, block)
+        assertEquals(FilterDecisionKind.ALLOW_ALLOWLIST, b.kind)
+        assertTrue(b.shouldForward)
+        val c = DnsFilterEngine.decide("api.tracker.example.org", allow, block)
+        assertEquals(FilterDecisionKind.ALLOW_ALLOWLIST, c.kind)
+        assertTrue(c.shouldForward)
+        // non-allowlisted still blocked
+        val d = DnsFilterEngine.decide("img.ads.other.com", allow, block)
+        assertTrue(d.shouldBlock)
+    }
 }

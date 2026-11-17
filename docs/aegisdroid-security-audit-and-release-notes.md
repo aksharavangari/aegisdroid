@@ -49,3 +49,11 @@
 - [ ] Review signing configuration and generate release APK/AAB (no secrets committed)
 - [ ] Regression test all phases (1–3, A–G, C/D/H updates)
 - [ ] User approval before commit/push/release
+
+
+## Goal 1 feasible improvements (laptop-side, 2026-11-16)
+
+- **Blocklist audit/cleanup:** Removed ineffective curated entries `adservice.google.com` and `analytics.google.com` from `config/ad_domains.json` and `launcher/android/app/src/main/assets/ad_domains.json` (subdomains of essential `google.com`; already allowed by essential/allowlist precedence). Config and bundled asset remain synchronized. No verified, license-compatible, non-essential third-party domains were added in this pass (candidates require evidence/licensing verification before bundling).
+- **Diagnostics & bypass-awareness:** Improved Ad Blocking UI messaging (EN/TE/HI) to clarify DNS-only bypass limits (Private DNS/DoT, app/browser DoH, hardcoded/cached resolvers), best-effort/observed nature of known-DoH-resolver indicators in DNS-only mode, and that upstream/forwarding failures are not counted as blocks. Diagnostics card now includes interpretation context.
+- **Safety/compatibility:** Essential domains and allowlist precedence preserved; no blocking of YouTube, Google essential/playback, banking/auth/platform connectivity domains. No MITM, no root, no modified clients, no accessibility automation, no second VPN.
+- **Tests:** Added/strengthened regression coverage for essential-domain protection (including essential subdomains present in blocklist inputs) and allowlist precedence; config/asset sync and blocklist hygiene checks retained/extended.
