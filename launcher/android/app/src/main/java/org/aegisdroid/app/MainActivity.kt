@@ -782,7 +782,8 @@ class MainActivity : Activity() {
             ?: getString(R.string.permission_report_unavailable)
         card(getString(R.string.privacy_status), privacySummary)
         content.addView(Button(this).apply {
-            text = getString(R.string.review_permissions); isAllCaps = false
+            text = getString(R.string.review_permissions)
+            styleButton(this)
             setOnClickListener { page = "privacy"; render() }
         }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
         card(getString(R.string.desktop_toolkit), getString(R.string.dashboard_desktop))
@@ -836,28 +837,32 @@ class MainActivity : Activity() {
                 row.addView(permissionRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
             }
             row.addView(Button(this).apply {
-                text = getString(R.string.review_in_settings); isAllCaps = false
+                text = getString(R.string.review_in_settings)
+                styleButton(this)
                 setOnClickListener { openAppSettings(info.packageName) }
             })
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         card(getString(R.string.special_access_title), getString(R.string.special_access_body))
         content.addView(Button(this).apply {
-            text = getString(R.string.open_accessibility_settings); isAllCaps = false
+            text = getString(R.string.open_accessibility_settings)
+            styleButton(this)
             setOnClickListener { openSettingsPage(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
         })
         content.addView(Button(this).apply {
-            text = getString(R.string.open_notification_access_settings); isAllCaps = false
+            text = getString(R.string.open_notification_access_settings)
+            styleButton(this)
             setOnClickListener { openSettingsPage(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
         })
         content.addView(Button(this).apply {
-            text = getString(R.string.open_usage_access_settings); isAllCaps = false
+            text = getString(R.string.open_usage_access_settings)
+            styleButton(this)
             setOnClickListener { openSettingsPage(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
         })
         card(getString(R.string.security_scan_title), getString(R.string.security_scan_scope))
         content.addView(Button(this).apply {
             text = getString(R.string.import_scan_report)
-            isAllCaps = false
+            styleButton(this)
             setOnClickListener { openJsonDocument(pickScanCode) }
         }, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(12) })
         renderSecurityScanReport()
@@ -1061,7 +1066,9 @@ class MainActivity : Activity() {
         heading(getString(R.string.history)); languageButton()
         card(getString(R.string.history_explanation_title), getString(R.string.history_explanation_body))
         content.addView(Button(this).apply {
-            text = getString(R.string.import_history); isAllCaps = false; setOnClickListener { openJsonDocument(pickHistoryCode) }
+            text = getString(R.string.import_history)
+            styleButton(this)
+            setOnClickListener { openJsonDocument(pickHistoryCode) }
         })
         if (historyRows.isEmpty()) {
             card(getString(R.string.no_history_loaded), getString(R.string.no_history_loaded_body))
@@ -1087,10 +1094,14 @@ class MainActivity : Activity() {
         card(getString(R.string.live_snapshot_title), livePerformanceSnapshot())
         card(getString(R.string.performance_scope_title), getString(R.string.performance_scope_body))
         content.addView(Button(this).apply {
-            text = getString(R.string.import_before); isAllCaps = false; setOnClickListener { openJsonDocument(pickBeforeCode) }
+            text = getString(R.string.import_before)
+            styleButton(this)
+            setOnClickListener { openJsonDocument(pickBeforeCode) }
         })
         content.addView(Button(this).apply {
-            text = getString(R.string.import_after); isAllCaps = false; setOnClickListener { openJsonDocument(pickAfterCode) }
+            text = getString(R.string.import_after)
+            styleButton(this)
+            setOnClickListener { openJsonDocument(pickAfterCode) }
         })
         beforeSnapshot?.let { card(getString(R.string.before_measurement), describeSnapshot(it)) }
         afterSnapshot?.let { card(getString(R.string.after_measurement), describeSnapshot(it)) }
