@@ -80,7 +80,7 @@
     <string name="ad_blocking_list_updated">सूची अपडेट की गई</string>
     <string name="ad_blocking_never_block_essential">आवश्यक डोमेन (google.com, android.com आदि) कभी अवरोधित नहीं किए जाएंगे।</string>
     <string name="ad_blocking_doh_title">एनक्रिप्टेड DNS (DoH/DoT) ब्लॉकिंग</string>
-    <string name="ad_blocking_doh_description">ज्ञात DoH/DoT रेज़ॉल्वर IP पतों को ब्लॉक करता है। एनक्रिप्टेड DNS ट्रैफ़िक की जांच नहीं करता। ज्ञात रेज़ॉल्वर IP पतों को ब्लॉक किया जाता है; अन्य एनक्रिप्टेड DNS ट्रैफ़िक पास होता है।</string>
+    <string name="ad_blocking_doh_description">सर्वोत्तम प्रयास: जब यह टॉगल चालू होता है, तो AegisDroid केवल-DNS VPN पथ पर देखे गए ज्ञात DoH रिज़ॉल्वर IP पैकेटों को गिनता/ब्लॉक करता है। क्योंकि VPN के माध्यम से केवल DNS ट्रैफ़िक रूट होता है, कई एन्क्रिप्टेड DNS अनुरोध (DoH/DoT/Private DNS) इस पथ को बायपास कर सकते हैं और उन्हें रोका या निरीक्षित नहीं किया जा सकता।</string>
     <string name="ad_blocking_doh_blocking_on">DoH ब्लॉकिंग चालू है</string>
     <string name="ad_blocking_doh_blocking_off">DoH ब्लॉकिंग बंद है</string>
     <string name="ad_blocking_add_to_blocklist">ब्लॉकलिस्ट में जोड़ें</string>
@@ -136,5 +136,25 @@ AegisDroid Android Private DNS को स्वचालित रूप से 
     <string name="dns_protection_setup_instructions_title">एक-बार सेटअप चरण</string>
     <string name="dns_protection_enabled_info_title">विज्ञापन ब्लॉकिंग सक्षम (उपयोगकर्ता द्वारा पुष्टि)</string>
     <string name="dns_protection_enabled_info">आपने पुष्टि की है कि Private DNS को dns.adguard-dns.com के साथ कॉन्फ़िगर किया गया है। AdGuard DNS बिना AegisDroid VPN के सिस्टम-वाइड कई ज्ञात विज्ञापन और ट्रैकिंग डोमेन ब्लॉक कर सकता है। Android ऐप्स को यह सेटिंग स्वचालित रूप से सक्षम या सत्यापित करने की अनुमति नहीं देता, इसलिए सुरक्षा आपके सिस्टम Private DNS कॉन्फ़िगरेशन पर निर्भर करती है।</string>
+    <string name="ad_blocking_bypass_limitations_title">Private DNS / DoH / DoT बायपास जागरूकता</string>
+    <string name="ad_blocking_bypass_limitations">केवल-DNS फ़िल्टरिंग को Android Private DNS (DoT), ऐप/ब्राउज़र DoH, हार्डकोडेड रिज़ॉल्वर, या कैश/पहले से मौजूद कनेक्शन बायपास कर सकते हैं। AegisDroid एन्क्रिप्टेड DNS का निरीक्षण या डिक्रिप्ट नहीं कर सकता और रोकथाम की गारंटी नहीं दे सकता। VPN मोड में बेहतर कवरेज के लिए Private DNS/सुरक्षित DNS सेटिंग्स की समीक्षा करें, ऐप खोलने से पहले सुरक्षा चालू रखें, और बदलाव के बाद ऐप्स को पूरी तरह पुनः प्रारंभ करें। अपस्ट्रीम/फ़ॉरवर्डिंग विफलताओं को कभी भी ब्लॉक किए गए विज्ञापनों के रूप में नहीं गिना जाता। इस मोड में IPv6 और TCP/53 DNS पूरी तरह समर्थित नहीं हैं।</string>
+    <string name="ad_blocking_diagnostics_title">ब्लॉकलिस्ट स्थिति &amp; डायग्नोस्टिक्स</string>
+    <string name="ad_blocking_trusted_source_title">विश्वसनीय स्रोत &amp; अपडेट स्थिति</string>
+    <string name="ad_blocking_dns_diagnostics_title">DNS डायग्नोस्टिक्स (देखे गए)</string>
+    <string name="ad_blocking_dns_diagnostics_note">जब AegisDroid VPN सुरक्षा सक्रिय होती है तो काउंटर देखे गए DNS इवेंट दिखाते हैं: blocked = मेल खाता ब्लॉकलिस्ट डोमेन; allowed = आवश्यक/अनुमति-सूची; forwarded/unknown = डिफ़ॉल्ट रूप से अनुमत या अपस्ट्रीम को फ़ॉरवर्ड किया गया; upstream failures/drops = ब्लॉक के रूप में नहीं गिने जाते। DoH-blocked एक सर्वोत्तम-प्रयास देखा गया काउंट है और एन्क्रिप्टेड DNS बायपास रोकथाम की गारंटी नहीं है।</string>
+    <string name="ad_blocking_update_history_title">अपडेट इतिहास</string>
+    <string name="ad_blocking_no_update_history">अभी तक कोई अपडेट इतिहास नहीं।</string>
+    <string name="ad_blocking_status_unavailable">स्थिति उपलब्ध नहीं (सेवा प्रारंभ नहीं हुई)</string>
+    <string name="ad_blocking_diagnostics_unavailable">डायग्नोस्टिक्स उपलब्ध नहीं</string>
+    <string name="ad_blocking_manage_trusted_source">विश्वसनीय अपडेट स्रोत प्रबंधित करें</string>
+    <string name="ad_blocking_refresh_blocklist">ब्लॉकलिस्ट रीफ़्रेश करें (विश्वसनीय स्रोत)</string>
+    <string name="ad_blocking_rollback_blocklist">पिछली/एसेट ब्लॉकलिस्ट पर रोलबैक करें</string>
+    <string name="ad_blocking_oem_protection">OEM &amp; होम-स्क्रीन विज्ञापन सुरक्षा</string>
+    <string name="ad_blocking_profile_guide_title">प्रोफ़ाइल गाइड</string>
+    <string name="ad_blocking_profile_guide">Balanced: ज्ञात विज्ञापन/ट्रैकर/एनालिटिक्स/एट्रिब्यूशन डोमेन ब्लॉक करता है (डिफ़ॉल्ट)। Aggressive: समान श्रेणियाँ, व्यापक ब्लॉकिंग उद्देश्य (सर्वोत्तम प्रयास)। Privacy: ट्रैकिंग/एनालिटिक्स/टेलीमेट्री पर जोर। आवश्यक डोमेन और अनुमति-सूची हमेशा प्राथमिकता रखते हैं; अज्ञात डोमेन डिफ़ॉल्ट रूप से अनुमत रहते हैं।</string>
 
+    <string name="appearance">दिखावट</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
 </resources>

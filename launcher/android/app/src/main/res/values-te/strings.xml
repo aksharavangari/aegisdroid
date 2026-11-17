@@ -80,7 +80,7 @@
     <string name="ad_blocking_list_updated">లిస్ట్ అప్‌డేట్ చేయబడినది</string>
     <string name="ad_blocking_never_block_essential">అಗತ್ಯమైన డొమైన్‌లు (google.com, android.com, మరియు) ఎప్పుడూ బ్లాక్ చేయబడవు.</string>
     <string name="ad_blocking_doh_title">ఎన్క్రిప్టెడ్ DNS (DoH/DoT) బ్లాకింగ్</string>
-    <string name="ad_blocking_doh_description">తెలిసిన DoH/DoT రిజాల్వర్ IP చిరునామాలను బ్లాక్ చేస్తుంది. ఎన్క్రిప్టెడ్ DNS ట్రాఫిక్‌ను పరీక్షించదు. తెలిసిన రిజాల్వర్ IP చిరునామాలను బ్లాక్ చేస్తుంది; ఇతర ఎన్క్రిప్టెడ్ DNS ట్రాఫిక్ ఆగకుండా ప్రవహిస్తుంది.</string>
+    <string name="ad_blocking_doh_description">ఉత్తమ ప్రయత్నం: ఈ టోగుల్ ఆన్‌లో ఉన్నప్పుడు, DNS-మాత్రమే VPN మార్గంలో కనిపించే తెలిసిన DoH రిజాల్వర్ IP ప్యాకెట్‌లను AegisDroid లెక్కిస్తుంది/నిరోధిస్తుంది. VPN ద్వారా DNS ట్రాఫిక్ మాత్రమే రూట్ అవుతుంది కాబట్టి, అనేక ఎన్‌క్రిప్టెడ్ DNS అభ్యర్థనలు (DoH/DoT/ప్రైవేట్ DNS) ఈ మార్గాన్ని దాటవేయవచ్చు మరియు వాటిని నిరోధించలేము లేదా పరిశీలించలేము.</string>
     <string name="ad_blocking_doh_blocking_on">DoH బ్లాకింగ్ ON</string>
     <string name="ad_blocking_doh_blocking_off">DoH బ్లాకింగ్ OFF</string>
     <string name="ad_blocking_add_to_blocklist">బ్లాక్‌లిస్ట్‌కు జోడించండి</string>
@@ -127,7 +127,6 @@ AegisDroid Android ప్రైవేట్ DNSని స్వయంచాల�
     <string name="dns_protection_open_settings_failed">ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవలేకపోయింది. సెట్టింగ్‌లను మాన్యువల్‌గా తెరిచి Network &amp; internet > Private DNSకి వెళ్లండి.</string>
     <string name="dns_protection_nav">DNS రక్షణ</string>
 
-
     <string name="dns_protection_enable">యాడ్ బ్లాకింగ్ ప్రారంభించండి</string>
     <string name="dns_protection_confirm">నేను ప్రైవేట్ DNSని కాన్ఫిగర్ చేశాను</string>
     <string name="dns_protection_open_settings">ప్రైవేట్ DNS సెట్టింగ్‌లను తెరవండి</string>
@@ -136,5 +135,25 @@ AegisDroid Android ప్రైవేట్ DNSని స్వయంచాల�
     <string name="dns_protection_setup_instructions_title">ఒకసారి సెటప్ దశలు</string>
     <string name="dns_protection_enabled_info_title">యాడ్ బ్లాకింగ్ ప్రారంభించబడింది (వినియోగదారు నిర్ధారించారు)</string>
     <string name="dns_protection_enabled_info">dns.adguard-dns.comతో ప్రైవేట్ DNS కాన్ఫిగర్ చేయబడిందని మీరు నిర్ధారించారు. AdGuard DNS AegisDroid VPN ఉపయోగించకుండా సిస్టమ్-వ్యాప్తంగా అనేక తెలిసిన ప్రకటన మరియు ట్రాకింగ్ డొమైన్‌లను బ్లాక్ చేయగలదు. Android యాప్‌లకు ఈ సెట్టింగ్‌ను స్వయంచాలకంగా ప్రారంభించడానికి లేదా ధృవీకరించడానికి అనుమతించదు, కాబట్టి రక్షణ మీ సిస్టమ్ ప్రైవేట్ DNS కాన్ఫిగరేషన్‌పై ఆధారపడి ఉంటుంది.</string>
+    <string name="ad_blocking_bypass_limitations_title">ప్రైవేట్ DNS / DoH / DoT బైపాస్ అవగాహన</string>
+    <string name="ad_blocking_bypass_limitations">DNS-మాత్రమే ఫిల్టరింగ్‌ను Android ప్రైవేట్ DNS (DoT), యాప్/బ్రౌజర్ DoH, హార్డ్‌కోడ్ చేసిన రిజాల్వర్‌లు లేదా క్యాష్/ముందస్తు కనెక్షన్‌లు దాటవేయవచ్చు. AegisDroid ఎన్‌క్రిప్టెడ్ DNSని పరిశీలించలేదు లేదా డీక్రిప్ట్ చేయలేదు మరియు నిరోధనకు హామీ ఇవ్వదు. VPN మోడ్‌లో మెరుగైన కవరేజ్ కోసం ప్రైవేట్ DNS/సురక్షిత DNS సెట్టింగ్‌లను సమీక్షించండి, యాప్‌లు తెరవడానికి ముందు రక్షణను ఆన్‌లో ఉంచండి, మరియు మార్పుల తర్వాత యాప్‌లను పూర్తిగా పునఃప్రారంభించండి. అప్‌స్ట్రీమ్/ఫార్వార్డింగ్ వైఫల్యాలు ఎప్పటికీ బ్లాక్ చేసిన ప్రకటనలుగా లెక్కించబడవు. ఈ మోడ్‌లో IPv6 మరియు TCP/53 DNS పూర్తిగా మద్దతు పొందవు.</string>
+    <string name="ad_blocking_diagnostics_title">బ్లాక్‌లిస్ట్ స్థితి &amp; డయాగ్నస్టిక్స్</string>
+    <string name="ad_blocking_trusted_source_title">విశ్వసనీయ మూలం &amp; నవీకరణ స్థితి</string>
+    <string name="ad_blocking_dns_diagnostics_title">DNS డయాగ్నస్టిక్స్ (పరిశీలించినవి)</string>
+    <string name="ad_blocking_dns_diagnostics_note">AegisDroid VPN రక్షణ యాక్టివ్‌గా ఉన్నప్పుడు పరిశీలించిన DNS ఈవెంట్‌లను కౌంటర్లు చూపిస్తాయి: blocked = బ్లాక్‌లిస్ట్ డొమైన్ సరిపోలింది; allowed = అవసరమైన/అనుమతి జాబితా; forwarded/unknown = డిఫాల్ట్‌గా అనుమతించబడింది లేదా అప్‌స్ట్రీమ్‌కు ఫార్వార్డ్ చేయబడింది; upstream failures/drops = బ్లాక్‌లుగా లెక్కించబడవు. DoH-blocked అనేది ఉత్తమ-ప్రయత్న పరిశీలన గణన మరియు ఎన్‌క్రిప్టెడ్ DNS బైపాస్ నిరోధనకు హామీ కాదు.</string>
+    <string name="ad_blocking_update_history_title">నవీకరణ చరిత్ర</string>
+    <string name="ad_blocking_no_update_history">ఇంకా నవీకరణ చరిత్ర లేదు.</string>
+    <string name="ad_blocking_status_unavailable">స్థితి అందుబాటులో లేదు (సేవ ప్రారంభించబడలేదు)</string>
+    <string name="ad_blocking_diagnostics_unavailable">డయాగ్నస్టిక్స్ అందుబాటులో లేవు</string>
+    <string name="ad_blocking_manage_trusted_source">విశ్వసనీయ నవీకరణ మూలాన్ని నిర్వహించండి</string>
+    <string name="ad_blocking_refresh_blocklist">బ్లాక్‌లిస్ట్‌ను రిఫ్రెష్ చేయండి (విశ్వసనీయ మూలం)</string>
+    <string name="ad_blocking_rollback_blocklist">మునుపటి/యాసెట్ బ్లాక్‌లిస్ట్‌కు రోల్‌బ్యాక్ చేయండి</string>
+    <string name="ad_blocking_oem_protection">OEM &amp; హోమ్-స్క్రీన్ యాడ్ రక్షణ</string>
+    <string name="ad_blocking_profile_guide_title">ప్రొఫైల్ గైడ్</string>
+    <string name="ad_blocking_profile_guide">Balanced: తెలిసిన యాడ్/ట్రాకర్/అనలిటిక్స్/అట్రిబ్యూషన్ డొమైన్‌లను బ్లాక్ చేస్తుంది (డిఫాల్ట్). Aggressive: అదే వర్గాలు, విస్తృత బ్లాకింగ్ ఉద్దేశ్యం (ఉత్తమ ప్రయత్నం). Privacy: ట్రాకింగ్/అనలిటిక్స్/టెలిమెట్రీపై దృష్టి. అవసరమైన డొమైన్‌లు మరియు అనుమతి జాబితా ఎల్లప్పుడూ ప్రాధాన్యత పొందుతాయి; తెలియని డొమైన్‌లు డిఫాల్ట్‌గా అనుమతించబడతాయి.</string>
 
+    <string name="appearance">విద్య్రమం</string>
+    <string name="theme_light">యాలెట్ లైట్</string>
+    <string name="theme_dark">యాలెట్ డ effusion</string>
+    <string name="theme_system">సిస్టమ్ డిఫాల్ట్</string>
 </resources>

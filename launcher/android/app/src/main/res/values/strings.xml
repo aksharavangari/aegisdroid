@@ -75,11 +75,11 @@ Evidence: %4$s
     <string name="ad_blocking_removed">Removed</string>
     <string name="ad_blocking_clear_logs">Clear Logs</string>
     <string name="ad_blocking_limitations_title">Limitations</string>
-    <string name="ad_blocking_limitations">DNS filtering cannot block all pop-up or in-app ads. First-party ads, hardcoded IP addresses, encrypted DNS (DoH/DoT), and ads served from shared content domains may bypass filtering. YouTube ads are not blocked (YouTube compatibility is preserved). This does not intercept HTTPS traffic, inspect browsing content, or install certificates.</string>
+    <string name="ad_blocking_limitations">DNS filtering blocks known third-party ad/tracking domains on a best-effort basis but cannot block all ads in all apps. First-party ads, ads on essential/shared content domains (including many YouTube in-app ads), hardcoded IP connections, and encrypted DNS (DoH/DoT/Private DNS) may bypass filtering. YouTube playback and essential connectivity are preserved. No HTTPS interception, browsing-content inspection, or certificate installation.</string>
     <string name="ad_blocking_list_updated">List Updated</string>
     <string name="ad_blocking_never_block_essential">Essential domains (google.com, android.com, etc.) are never blocked.</string>
     <string name="ad_blocking_doh_title">DNS-over-HTTPS/TLS Blocking</string>
-    <string name="ad_blocking_doh_description">Blocks known DoH/DoT resolver IP addresses to prevent DNS bypass. Does not inspect encrypted DNS traffic. Known resolver IP addresses are blocked; other encrypted DNS traffic passes through.</string>
+    <string name="ad_blocking_doh_description">Best-effort: when this toggle is on, AegisDroid counts/blocks known DoH resolver IP packets that are observed on the DNS-only VPN path. Because only DNS traffic is routed through the VPN, many encrypted DNS requests (DoH/DoT/Private DNS) may bypass this path and cannot be prevented or inspected.</string>
     <string name="ad_blocking_doh_blocking_on">DoH Blocking ON</string>
     <string name="ad_blocking_doh_blocking_off">DoH Blocking OFF</string>
     <string name="ad_blocking_add_to_blocklist">Add to Blocklist</string>
@@ -136,4 +136,26 @@ This does not start or use AegisDroid VPN.</string>
     <string name="dns_protection_enabled_info_title">Ad blocking enabled (user confirmed)</string>
     <string name="dns_protection_enabled_info">You confirmed that Private DNS is configured with dns.adguard-dns.com. AdGuard DNS can block many known ad and tracking domains system-wide without using AegisDroid VPN. Android does not allow apps to silently enable or verify this setting, so protection depends on your system Private DNS configuration.</string>
 
+
+    <string name="ad_blocking_bypass_limitations_title">Private DNS / DoH / DoT bypass awareness</string>
+    <string name="ad_blocking_bypass_limitations">DNS-only filtering can be bypassed by Android Private DNS (DoT), app/browser DoH, hardcoded resolvers, or cached/pre-existing connections. AegisDroid cannot inspect or decrypt encrypted DNS and cannot guarantee prevention. For better coverage in VPN mode, review Private DNS/secure DNS settings, keep protection enabled before opening apps, and fully restart apps after changes. Upstream/forwarding failures are never counted as blocked ads. IPv6 and TCP/53 DNS are not fully handled in this mode.</string>
+    <string name="ad_blocking_diagnostics_title">Blocklist status &amp; diagnostics</string>
+    <string name="ad_blocking_trusted_source_title">Trusted source &amp; update status</string>
+    <string name="ad_blocking_dns_diagnostics_title">DNS diagnostics (observed)</string>
+    <string name="ad_blocking_dns_diagnostics_note">Counters reflect observed DNS events while AegisDroid VPN protection is active: blocked = matched blocklist domain; allowed = essential/allowlisted; forwarded/unknown = allowed by default or forwarded upstream; upstream failures/drops = not counted as blocks. DoH-blocked is a best-effort observed count and does not guarantee encrypted-DNS bypass prevention.</string>
+    <string name="ad_blocking_update_history_title">Update history</string>
+    <string name="ad_blocking_no_update_history">No update history yet.</string>
+    <string name="ad_blocking_status_unavailable">Status unavailable (service not initialized)</string>
+    <string name="ad_blocking_diagnostics_unavailable">Diagnostics unavailable</string>
+    <string name="ad_blocking_manage_trusted_source">Manage trusted update source</string>
+    <string name="ad_blocking_refresh_blocklist">Refresh blocklist (trusted source)</string>
+    <string name="ad_blocking_rollback_blocklist">Rollback to previous/asset blocklist</string>
+    <string name="ad_blocking_oem_protection">OEM &amp; Home-screen Ad Protection</string>
+    <string name="ad_blocking_profile_guide_title">Profile guide</string>
+    <string name="ad_blocking_profile_guide">Balanced: blocks known ad/tracker/analytics/attribution domains (default). Aggressive: same categories with broader blocking intent (best-effort). Privacy: emphasizes tracking/analytics/telemetry. Essential domains and allowlist always take priority; unknown domains remain allowed by default.</string>
+
+    <string name="appearance">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System Default</string>
 </resources>
