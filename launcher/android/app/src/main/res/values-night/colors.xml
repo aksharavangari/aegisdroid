@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme colors -->
+    <color name="ink">#102a43</color>
+    <color name="accent">#55d6be</color>
+    <color name="mutedInk">#526777</color>
+    <color name="pageBackground">#f3f7fa</color>
+</resources>

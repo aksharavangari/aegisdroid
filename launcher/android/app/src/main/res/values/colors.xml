@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme colors (currently used in MainActivity) -->
+    <color name="ink">#102a43</color>
+    <color name="accent">#55d6be</color>
+    <color name="mutedInk">#526777</color>
+    <color name="pageBackground">#f3f7fa</color>
+    <color name="colorPrimaryDark">#1e3a5f</color>
+    <color name="colorPrimary">#37474f</color>
+    <color name="colorOnPrimary">#ffffff</color>
+    <color name="colorOnSurface">#000000</color>
+    <color name="colorSurface">#ffffff</color>
+    <color name="colorError">#b00020</color>
+    <color name="colorOnError">#ffffff</color>
+
+    <!-- Additional colors for UI -->
+    <color name="color_primary_dark">#1e3a5f</color>
+    <color name="color_danger">#b00020</color>
+    <color name="color_allowed_text">#1e7e34</color>
+    <color name="color_error">#cf6679</color>
+    <color name="color_on_surface_light">#e0e0e0</color>
+    <color name="color_surface_light">#f3f7fa</color>
+    <color name="color_card_light">#e6f4ea</color>
+    <color name="color_filter_background">#e8eef2</color>
+    <color name="color_success_background">#e8f5ed</color>
+    <color name="color_success_background2">#f0edff</color>
+
+    <color name="color_surface_card">#ffffff</color>
+    <color name="color_on_surface_variant">#e0e0e0</color>
+    <color name="color_error_background">#cf6679</color>
+    <color name="color_allowed_background">#1e7e34</color>
+</resources>

@@ -321,3 +321,29 @@ def test_dns_protection_strings_exist_in_all_locales():
     for locale in resources:
         assert locale["dns_protection_hostname"] == "dns.adguard-dns.com"
         assert locale["dns_protection_provider_name"] == "AdGuard DNS"
+
+
+def test_ad_blocking_bypass_awareness_strings_exist_in_all_locales():
+    required = {
+        "ad_blocking_bypass_limitations_title",
+        "ad_blocking_bypass_limitations",
+        "ad_blocking_diagnostics_title",
+        "ad_blocking_trusted_source_title",
+        "ad_blocking_dns_diagnostics_title",
+        "ad_blocking_dns_diagnostics_note",
+        "ad_blocking_update_history_title",
+        "ad_blocking_profile_guide_title",
+        "ad_blocking_profile_guide",
+        "ad_blocking_doh_description",
+        "ad_blocking_limitations",
+    }
+    for locale in ("values", "values-te", "values-hi"):
+        root = ET.parse(ANDROID / "res" / locale / "strings.xml").getroot()
+        keys = {node.get("name"): (node.text or "").strip() for node in root.findall("string")}
+        assert required.issubset(keys.keys()), f"Missing ad-blocking keys in {locale}: {required - keys.keys()}"
+        for key in required:
+            assert keys[key], f"Empty value for {key} in {locale}"
+    # sanity: bypass messaging must not claim guaranteed prevention
+    en = (ANDROID / "res" / "values" / "strings.xml").read_text().lower()
+    assert "cannot guarantee prevention" in en or "cannot guarantee" in en
+    assert "best-effort" in en

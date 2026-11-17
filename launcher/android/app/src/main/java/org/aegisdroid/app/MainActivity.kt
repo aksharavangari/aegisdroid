@@ -28,6 +28,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import androidx.core.content.ContextCompat
 import org.aegisdroid.app.adblock.AegisDroidVpnService
 import org.aegisdroid.app.adblock.DomainEntry
 import org.json.JSONObject
@@ -38,6 +39,8 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
+    private fun getColorCompat(id: Int): Int = androidx.core.content.ContextCompat.getColor(this, id)
+
     private lateinit var content: LinearLayout
     private var page = "home"
     private var filter = ""
@@ -50,10 +53,10 @@ class MainActivity : Activity() {
     private var historyRows: List<HistoryRow> = emptyList()
     private var historySource = ""
     private var historyJson = ""
-    private val ink = 0xff102a43.toInt()
-    private val accent = 0xff55d6be.toInt()
-    private val mutedInk = 0xff526777.toInt()
-    private val pageBackground = 0xfff3f7fa.toInt()
+    private var ink: Int = 0
+    private var accent: Int = 0
+    private var mutedInk: Int = 0
+    private var pageBackground: Int = 0
     private val pickHistoryCode = 7101
     private val pickBeforeCode = 7102
     private val pickAfterCode = 7103
@@ -86,6 +89,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ink = this@MainActivity.getColorCompat(R.color.ink)
+        accent = this@MainActivity.getColorCompat(R.color.accent)
+        mutedInk = this@MainActivity.getColorCompat(R.color.mutedInk)
+        pageBackground = this@MainActivity.getColorCompat(R.color.pageBackground)
+
         page = savedInstanceState?.getString("page") ?: "home"
         filter = savedInstanceState?.getString("filter").orEmpty()
         appFilter = savedInstanceState?.getString("appFilter") ?: "all"
@@ -195,7 +203,7 @@ class MainActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(16))
-            background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+            background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
         }
         panel.addView(TextView(this).apply {
             text = title
@@ -225,7 +233,7 @@ class MainActivity : Activity() {
         button.textSize = 15f
         button.minHeight = dp(48)
         button.setPadding(dp(16), dp(10), dp(16), dp(10))
-        button.backgroundTintList = ColorStateList.valueOf(if (primary) ink else 0xffe6eef3.toInt())
+        button.backgroundTintList = ColorStateList.valueOf(if (primary) ink else this@MainActivity.getColorCompat(R.color.color_card_light).toInt())
         button.setTextColor(if (primary) -1 else ink)
     }
 
@@ -261,7 +269,7 @@ class MainActivity : Activity() {
             }
             val iconView = ImageView(this).apply {
                 setImageResource(icon)
-                imageTintList = ColorStateList.valueOf(if (selected) accent else 0xffd1dde5.toInt())
+                imageTintList = ColorStateList.valueOf(if (selected) accent else this@MainActivity.getColorCompat(R.color.color_on_surface_variant).toInt())
                 contentDescription = null
             }
             item.addView(iconView, LinearLayout.LayoutParams(dp(21), dp(21)))
@@ -271,7 +279,7 @@ class MainActivity : Activity() {
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
-                setTextColor(if (selected) accent else 0xffe4edf3.toInt())
+                setTextColor(if (selected) accent else this@MainActivity.getColorCompat(R.color.color_on_surface_light).toInt())
                 setTypeface(typeface, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 includeFontPadding = false
                 setPadding(0, dp(3), 0, 0)
@@ -284,10 +292,22 @@ class MainActivity : Activity() {
     }
 
     private fun showMoreNavigation() {
-        val labels = arrayOf(getString(R.string.dashboard), getString(R.string.app_drawer),
-            getString(R.string.device), getString(R.string.history), getString(R.string.performance),
-            getString(R.string.dns_protection_nav))
-        val destinations = arrayOf("dashboard", "drawer", "device", "history", "performance", "dns_protection")
+        val labels = arrayOf(
+            getString(R.string.dashboard),
+            getString(R.string.app_drawer),
+            getString(R.string.device),
+            getString(R.string.history),
+            getString(R.string.performance),
+            getString(R.string.dns_protection_nav)
+        )
+        val destinations = arrayOf(
+            "dashboard",
+            "drawer",
+            "device",
+            "history",
+            "performance",
+            "dns_protection"
+        )
         android.app.AlertDialog.Builder(this).setTitle(R.string.nav_more).setItems(labels) { _, index ->
             page = destinations[index]
             render()
@@ -302,6 +322,8 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(12) })
     }
 
+
+
     private fun createSearchField(): EditText = EditText(this).apply {
         hint = getString(R.string.search)
         setSingleLine(true)
@@ -310,7 +332,7 @@ class MainActivity : Activity() {
         setText(filter)
         setPadding(dp(14), dp(8), dp(14), dp(8))
         minHeight = dp(52)
-        background = roundedBackground(-1, 0xffcbd8e1.toInt(), 16)
+        background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_light).toInt(), 16)
         val searchIcon = getDrawable(android.R.drawable.ic_menu_search)?.mutate()
         searchIcon?.setTint(mutedInk)
         setCompoundDrawablesWithIntrinsicBounds(searchIcon, null, null, null)
@@ -330,7 +352,7 @@ class MainActivity : Activity() {
         parent.orientation = LinearLayout.HORIZONTAL
         parent.gravity = Gravity.CENTER
         parent.setPadding(dp(4), dp(4), dp(4), dp(4))
-        parent.background = roundedBackground(0xffe8eef2.toInt(), radiusDp = 16)
+        parent.background = roundedBackground(this@MainActivity.getColorCompat(R.color.color_filter_background).toInt(), radiusDp = 16)
         listOf(getString(R.string.filter_all) to "all", getString(R.string.filter_user) to "user",
             getString(R.string.filter_system) to "system").forEach { (label, value) ->
             val chip = TextView(this).apply {
@@ -421,7 +443,7 @@ class MainActivity : Activity() {
         hero.addView(TextView(this).apply {
             text = getString(R.string.home_intro_body)
             textSize = 15f
-            setTextColor(0xffe1edf2.toInt())
+            setTextColor(this@MainActivity.getColorCompat(R.color.color_on_surface_light).toInt())
             setLineSpacing(dp(4).toFloat(), 1f)
             setPadding(0, dp(7), 0, 0)
         })
@@ -534,7 +556,7 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+            background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
             setPadding(dp(14), dp(11), dp(14), dp(11))
         }
         row.addView(ImageView(this).apply { setImageDrawable(app.icon); contentDescription = null }, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -576,7 +598,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
-                background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+                background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
                 setPadding(dp(5), dp(10), dp(5), dp(9))
                 contentDescription = getString(R.string.open_app_accessibility, app.label)
                 setOnClickListener { launchApp(app.packageName) }
@@ -654,13 +676,13 @@ class MainActivity : Activity() {
         details.orEmpty().forEach { info ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(-1); setPadding(dp(14), dp(12), dp(14), dp(8)) }
             row.addView(TextView(this).apply { text = info.label; textSize = 17f; setTextColor(ink) })
-            row.addView(TextView(this).apply { text = info.packageName; textSize = 12f; setTextColor(0xff526777.toInt()); setPadding(0, dp(2), 0, dp(8)) })
+            row.addView(TextView(this).apply { text = info.packageName; textSize = 12f; setTextColor(this@MainActivity.getColorCompat(R.color.mutedInk).toInt()); setPadding(0, dp(2), 0, dp(8)) })
             info.permissions.forEach { permission ->
                 val permissionRow = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(10), dp(8), dp(10), dp(8))
-                    setBackgroundColor(if (permission.granted) 0xffe8f5ed.toInt() else 0xfffff0ed.toInt())
+                    setBackgroundColor(if (permission.granted) this@MainActivity.getColorCompat(R.color.color_success_background).toInt() else this@MainActivity.getColorCompat(R.color.color_success_background2).toInt())
                 }
                 val permissionLabel = TextView(this).apply {
                     text = permissionDisplayName(permission.name)
@@ -671,7 +693,7 @@ class MainActivity : Activity() {
                 permissionRow.addView(TextView(this).apply {
                     text = getString(if (permission.granted) R.string.permission_granted else R.string.permission_denied_status)
                     textSize = 12f
-                    setTextColor(if (permission.granted) 0xff17633a.toInt() else 0xff9a3027.toInt())
+                    setTextColor(if (permission.granted) this@MainActivity.getColorCompat(R.color.color_primary_dark).toInt() else this@MainActivity.getColorCompat(R.color.color_danger).toInt())
                 })
                 row.addView(permissionRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
             }
@@ -1246,10 +1268,7 @@ class MainActivity : Activity() {
         }
         content.addView(dohBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         card(getString(R.string.ad_blocking_doh_title), getString(R.string.ad_blocking_doh_description))
-        card("Private DNS / DoH / DoT limitations",
-            "Android Private DNS (DoT) and app/browser DoH can bypass DNS-only VPN filtering. AegisDroid can block known DoH resolver IPs (best-effort toggle above) but cannot inspect or decrypt encrypted DNS traffic and cannot guarantee interception. " +
-            "For stronger protection, consider setting Private DNS to 'Off' or 'Automatic' while using AegisDroid VPN and use browser-level protection where supported. " +
-            "IPv6 DNS/traffic and TCP DNS proxying are not fully supported in this DNS-only mode (documented limitations).")
+        card(getString(R.string.ad_blocking_bypass_limitations_title), getString(R.string.ad_blocking_bypass_limitations))
 
         // Protection profile (Phase G)
         val currentProfile = AegisDroidVpnService.getFilterProfile()
@@ -1268,7 +1287,7 @@ class MainActivity : Activity() {
             profileRow.addView(btn, LinearLayout.LayoutParams(0, dp(44), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
         }
         content.addView(profileRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
-        card("Profile guide", "Balanced: blocks known ad/tracker/analytics/attribution/telemetry domains (default). Aggressive: same categories with broader blocking intent (best-effort). Privacy: emphasizes tracking/analytics/telemetry. Essential domains and allowlist always take priority; unknown domains remain allowed by default.")
+        card(getString(R.string.ad_blocking_profile_guide_title), getString(R.string.ad_blocking_profile_guide))
 
         if (!adBlockEnabled) {
             content.addView(Button(this).apply {
@@ -1282,18 +1301,18 @@ class MainActivity : Activity() {
         val blockedCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = roundedBackground(0xfffde8e8.toInt(), radiusDp = 12)
+            background = roundedBackground(this@MainActivity.getColorCompat(R.color.color_error_background).toInt(), radiusDp = 12)
         }
-        blockedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_blocked); textSize = 12f; setTextColor(0xffb42318.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
-        blockedCard.addView(TextView(this).apply { text = adBlockBlockedCount.toString(); textSize = 24f; setTextColor(0xffb42318.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        blockedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_blocked); textSize = 12f; setTextColor(this@MainActivity.getColorCompat(R.color.color_error).toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        blockedCard.addView(TextView(this).apply { text = adBlockBlockedCount.toString(); textSize = 24f; setTextColor(this@MainActivity.getColorCompat(R.color.color_error).toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
         statsRow.addView(blockedCard, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6) })
         val allowedCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = roundedBackground(0xffe6f4ea.toInt(), radiusDp = 12)
+            background = roundedBackground(this@MainActivity.getColorCompat(R.color.color_allowed_background).toInt(), radiusDp = 12)
         }
-        allowedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_allowed); textSize = 12f; setTextColor(0xff1e7e34.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
-        allowedCard.addView(TextView(this).apply { text = adBlockAllowedCount.toString(); textSize = 24f; setTextColor(0xff1e7e34.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        allowedCard.addView(TextView(this).apply { text = getString(R.string.ad_blocking_total_allowed); textSize = 12f; setTextColor(this@MainActivity.getColorCompat(R.color.color_allowed_text).toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        allowedCard.addView(TextView(this).apply { text = adBlockAllowedCount.toString(); textSize = 24f; setTextColor(this@MainActivity.getColorCompat(R.color.color_allowed_text).toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
         statsRow.addView(allowedCard, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(6) })
         content.addView(statsRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
@@ -1306,7 +1325,7 @@ class MainActivity : Activity() {
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(16), dp(12), dp(16), dp(12))
-                    background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+                    background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
                     isClickable = true
                     setOnClickListener {
                         if (domainOnly.isNotEmpty()) {
@@ -1337,28 +1356,28 @@ class MainActivity : Activity() {
         content.addView(Button(this).apply { text = getString(R.string.ad_blocking_allowlist); styleButton(this); setOnClickListener { showAllowlistDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         content.addView(Button(this).apply { text = getString(R.string.ad_blocking_clear_logs); styleButton(this); setOnClickListener { clearAdBlockLogs() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
 
-        content.addView(TextView(this).apply { text = "Blocklist status & diagnostics"; textSize = 18f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(8)) })
-        val statusSummary = AegisDroidVpnService.getBlocklistStatusSummary().ifBlank { "Status unavailable (service not initialized)" }
-        val diag = AegisDroidVpnService.getDiagnosticsSnapshot().ifBlank { "Diagnostics unavailable" }
+        content.addView(TextView(this).apply { text = getString(R.string.ad_blocking_diagnostics_title); textSize = 18f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(ink); setPadding(0, dp(8), 0, dp(8)) })
+        val statusSummary = AegisDroidVpnService.getBlocklistStatusSummary().ifBlank { getString(R.string.ad_blocking_status_unavailable) }
+        val diag = AegisDroidVpnService.getDiagnosticsSnapshot().ifBlank { getString(R.string.ad_blocking_diagnostics_unavailable) }
         val source = AegisDroidVpnService.getConfiguredUpdateSource().ifBlank { "(none)" }
         val updateEnabled = AegisDroidVpnService.isUpdateEnabled()
-        card("Trusted source & update status",
+        card(getString(R.string.ad_blocking_trusted_source_title),
             "Configured source: $source\nUpdates enabled: $updateEnabled\nLast update: ${AegisDroidVpnService.getLastUpdateStatus()}" +
                 (AegisDroidVpnService.getLastUpdateError().takeIf { it.isNotBlank() }?.let { "\nError: $it" } ?: "") +
                 "\n\n$statusSummary")
-        card("DNS diagnostics", diag)
+        card(getString(R.string.ad_blocking_dns_diagnostics_title), getString(R.string.ad_blocking_dns_diagnostics_note) + "\n\n" + diag)
         val hist = AegisDroidVpnService.getUpdateHistory()
-        card("Update history", if (hist.isEmpty()) "No update history yet." else hist.takeLast(8).joinToString("\n"))
+        card(getString(R.string.ad_blocking_update_history_title), if (hist.isEmpty()) getString(R.string.ad_blocking_no_update_history) else hist.takeLast(8).joinToString("\n"))
 
-        content.addView(Button(this).apply { text = "Manage trusted update source"; styleButton(this); setOnClickListener { showTrustedSourceDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
-        content.addView(Button(this).apply { text = "Refresh blocklist (trusted source)"; styleButton(this); setOnClickListener { AegisDroidVpnService.triggerBlocklistRefresh(true); Toast.makeText(this@MainActivity, "Refresh requested (if trusted source enabled)", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
-        content.addView(Button(this).apply { text = "Rollback to previous/asset blocklist"; styleButton(this); setOnClickListener { val ok = AegisDroidVpnService.rollbackBlocklist(); Toast.makeText(this@MainActivity, if (ok) "Rollback applied" else "Rollback failed", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_manage_trusted_source); styleButton(this); setOnClickListener { showTrustedSourceDialog() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_refresh_blocklist); styleButton(this); setOnClickListener { AegisDroidVpnService.triggerBlocklistRefresh(true); Toast.makeText(this@MainActivity, "Refresh requested (if trusted source enabled)", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        content.addView(Button(this).apply { text = getString(R.string.ad_blocking_rollback_blocklist); styleButton(this); setOnClickListener { val ok = AegisDroidVpnService.rollbackBlocklist(); Toast.makeText(this@MainActivity, if (ok) "Rollback applied" else "Rollback failed", Toast.LENGTH_SHORT).show(); render() } }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(12) })
 
         card(getString(R.string.ad_blocking_limitations_title), getString(R.string.ad_blocking_limitations))
         card(getString(R.string.ad_blocking_list_updated), getString(R.string.ad_blocking_never_block_essential))
 
         content.addView(Button(this).apply {
-            text = "OEM & Home-screen Ad Protection"
+            text = getString(R.string.ad_blocking_oem_protection)
             styleButton(this)
             setOnClickListener { page = "oem_protection"; render() }
         }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4); bottomMargin = dp(8) })
@@ -1647,7 +1666,7 @@ class MainActivity : Activity() {
         val hostnameCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = roundedBackground(-1, 0xffe3ebf0.toInt(), 16)
+            background = roundedBackground(-1, this@MainActivity.getColorCompat(R.color.color_surface_card).toInt(), 16)
         }
         hostnameCard.addView(TextView(this).apply {
             text = getString(R.string.dns_protection_hostname_label)
