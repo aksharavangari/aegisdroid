@@ -156,4 +156,6 @@ AegisDroid Android ప్రైవేట్ DNSని స్వయంచాల�
     <string name="theme_light">యాలెట్ లైట్</string>
     <string name="theme_dark">యాలెట్ డ effusion</string>
     <string name="theme_system">సిస్టమ్ డిఫాల్ట్</string>
+    <string name="loading_apps_title">యాప్స్ లోడ్ అవుతున్నాయి</string>
+    <string name="loading_apps_body">ఇన్‌స్టాల్ చేసిన అనువర్తనాలను గుర్తిస్తోంది. దీనికి కొంత సమయం పట్టవచ్చు.</string>
 </resources>

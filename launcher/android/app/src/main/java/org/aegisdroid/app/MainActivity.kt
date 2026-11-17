@@ -46,7 +46,11 @@ class MainActivity : Activity() {
     private var filter = ""
     private var appFilter = "all"
     private var apps: List<InstalledApp> = emptyList()
+    @Volatile private var appsLoaded = false
+    @Volatile private var appsLoading = false
     private var appsLoadFailed = false
+    @Volatile private var appsLoadGeneration = 0L
+    private var appsLoadThread: Thread? = null
     private var activeFilterButtons = mutableListOf<Pair<String, TextView>>()
     private var beforeSnapshot: JSONObject? = null
     private var afterSnapshot: JSONObject? = null
@@ -104,7 +108,7 @@ class MainActivity : Activity() {
         scanReport = savedInstanceState?.getString("scanReport")?.let { JSONObject(it) }
         scanSource = savedInstanceState?.getString("scanSource").orEmpty()
         if (historyJson.isNotBlank()) importHistory(historyJson, historySource)
-        refreshApps()
+        requestAppsLoad(force = true)
         render()
     }
 
@@ -128,6 +132,13 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
 
+    override fun onDestroy() {
+        appsLoadGeneration++
+        appsLoadThread?.interrupt()
+        appsLoadThread = null
+        super.onDestroy()
+    }
+
     @Deprecated("The system back button returns to the launcher home screen")
     override fun onBackPressed() {
         if (page != "home") {
@@ -139,21 +150,48 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::content.isInitialized) {
-            refreshApps()
+            if (!appsLoaded && !appsLoading) requestAppsLoad(force = false)
             render()
         }
     }
 
-    private fun refreshApps() {
-        try {
-            apps = installedApps()
-            appsLoadFailed = false
-        } catch (_: SecurityException) {
-            apps = emptyList()
-            appsLoadFailed = true
-        } catch (_: RuntimeException) {
-            apps = emptyList()
-            appsLoadFailed = true
+    @Synchronized
+    private fun requestAppsLoad(force: Boolean = false) {
+        if (isFinishing || isDestroyed) return
+        if (appsLoading) return
+        if (appsLoaded && !force) return
+        val generation = ++appsLoadGeneration
+        appsLoading = true
+        appsLoadFailed = false
+        val startNs = System.nanoTime()
+        appsLoadThread = Thread {
+            var result: List<InstalledApp> = emptyList()
+            var failed = false
+            try {
+                result = installedApps()
+            } catch (_: SecurityException) {
+                failed = true
+            } catch (_: RuntimeException) {
+                failed = true
+            } catch (_: InterruptedException) {
+                return@Thread
+            } catch (_: Throwable) {
+                failed = true
+            }
+            val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
+            mainHandler.post {
+                if (isFinishing || isDestroyed || generation != appsLoadGeneration) return@post
+                apps = result
+                appsLoadFailed = failed
+                appsLoaded = !failed
+                appsLoading = false
+                android.util.Log.i("AegisDroidPerf", "installedApps_ms=" + elapsedMs + " count=" + result.size + " failed=" + failed)
+                if (::content.isInitialized) render()
+            }
+        }.apply {
+            name = "aegis-app-scan"
+            isDaemon = true
+            start()
         }
     }
 
@@ -420,6 +458,7 @@ class MainActivity : Activity() {
         val launchable = apps.filter { it.launchable }
         sectionHeading(getString(R.string.favorites_title), getString(R.string.quick_apps_description))
         when {
+            appsLoading && !appsLoaded -> card(getString(R.string.loading_apps_title), getString(R.string.loading_apps_body))
             appsLoadFailed -> card(getString(R.string.app_discovery_error_title), getString(R.string.app_discovery_error))
             launchable.isEmpty() -> card(getString(R.string.no_launchable_apps_title), getString(R.string.no_launchable_apps_body))
             else -> addAppGrid(launchable.take(12))
@@ -484,6 +523,11 @@ class MainActivity : Activity() {
         content.addView(list)
         fun populate(query: String) {
             list.removeAllViews()
+            if (appsLoading && !appsLoaded) {
+                list.addView(TextView(this).apply { text = getString(R.string.loading_apps_title) + "\n" + getString(R.string.loading_apps_body); setPadding(dp(8), dp(20), dp(8), dp(20)); setTextColor(mutedInk) })
+                count.text = ""
+                return
+            }
             if (appsLoadFailed) {
                 list.addView(TextView(this).apply { text = getString(R.string.app_discovery_error); setPadding(dp(8), dp(20), dp(8), dp(20)) })
                 return
@@ -524,6 +568,11 @@ class MainActivity : Activity() {
         content.addView(drawer)
         fun populate(query: String) {
             drawer.removeAllViews()
+            if (appsLoading && !appsLoaded) {
+                drawer.addView(TextView(this).apply { text = getString(R.string.loading_apps_title) + "\n" + getString(R.string.loading_apps_body); setPadding(dp(8), dp(20), dp(8), dp(20)); setTextColor(mutedInk) })
+                count.text = ""
+                return
+            }
             if (appsLoadFailed) {
                 drawer.addView(TextView(this).apply { text = getString(R.string.app_discovery_error); setPadding(dp(8), dp(20), dp(8), dp(20)) })
                 return
@@ -638,7 +687,12 @@ class MainActivity : Activity() {
         heading(getString(R.string.dashboard)); languageButton()
         card(getString(R.string.at_a_glance), getString(R.string.dashboard_device_summary,
             Build.MANUFACTURER.replaceFirstChar { it.uppercase() }, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT))
-        card(getString(R.string.application_overview), resources.getQuantityString(R.plurals.dashboard_app_count, apps.size, apps.size))
+        val overview = when {
+            appsLoading && !appsLoaded -> getString(R.string.loading_apps_body)
+            appsLoadFailed -> getString(R.string.app_discovery_error)
+            else -> resources.getQuantityString(R.plurals.dashboard_app_count, apps.size, apps.size)
+        }
+        card(getString(R.string.application_overview), overview)
         val permissionReport = loadPermissionReport()
         val privacySummary = permissionReport?.let { summarizePermissions(it) }
             ?: getString(R.string.permission_report_unavailable)

@@ -157,4 +157,6 @@ AegisDroid Android Private DNS को स्वचालित रूप से 
     <string name="theme_light">लाइट</string>
     <string name="theme_dark">डार्क</string>
     <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="loading_apps_title">ऐप्स लोड हो रहे हैं</string>
+    <string name="loading_apps_body">इंस्टॉल किए गए ऐप्लिकेशन खोजे जा रहे हैं। इसमें कुछ समय लग सकता है।</string>
 </resources>
