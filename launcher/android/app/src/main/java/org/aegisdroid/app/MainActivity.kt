@@ -1936,7 +1936,7 @@ class MainActivity : Activity() {
         dnsProtectionTestResult = "running"
         dnsProtectionTestMessage = ""
         render()
-        Thread {
+        Thread({
             var result = "failure"
             var message = ""
             try {
@@ -1970,12 +1970,13 @@ class MainActivity : Activity() {
                 message = getString(R.string.dns_protection_test_unavailable)
             }
             mainHandler.post {
+                if (isFinishing || isDestroyed) return@post
                 dnsProtectionTestResult = result
                 dnsProtectionTestMessage = message
                 // Do NOT set status to verified/active - cannot confirm system Private DNS
                 render()
             }
-        }.start()
+        }, "aegis-dns-test").apply { isDaemon = true; start() }
     }
 
     private fun disableDnsProtection() {
