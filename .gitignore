@@ -6,10 +6,19 @@ __pycache__/
 venv/
 .env
 .pytest_cache/
+.ruff_cache/
 
 # Project-specific
 config/state.json
 src/aegisdroid/__pycache__/
+
+# Local runtime data, exports and logs
+backups/
+scan.json
+aegisdroid-history.json
+comparison.json
+*.log
+logs/
 
 # IDE
 .vscode/
@@ -17,6 +26,7 @@ src/aegisdroid/__pycache__/
 
 # OS
 .DS_Store
+
 # Android / Gradle
 .gradle/
 **/.gradle/
@@ -27,6 +37,9 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+*.keystore
+*.jks
+*.p12
 
 # Python environments
 .venv/
