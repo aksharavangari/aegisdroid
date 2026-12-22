@@ -31,6 +31,24 @@ permission details depend on Android version and OEM behavior. The HOME intent
 filter is compiled into the app, but actual default-home selection and runtime
 behavior require verification on a physical Android device.
 
+The manifest declares `QUERY_ALL_PACKAGES`, `INTERNET`, `ACCESS_NETWORK_STATE`,
+`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `WAKE_LOCK`. The VPN
+service is bound with `BIND_VPN_SERVICE`; the notification listener is bound
+with `BIND_NOTIFICATION_LISTENER_SERVICE` and is not exported.
+
+## VPN and DNS filtering
+
+The Android app includes a local VPN service (`VpnService`) that creates a TUN
+interface and filters DNS traffic in DNS-only mode (UDP/53). The service does
+not use root, does not proxy or intercept TCP/53, and does not perform HTTPS
+interception or TLS inspection. Essential domains and user allowlists take
+precedence over blocklist entries; unknown domains are forwarded by default.
+DNS forwarding failures are not counted as blocks.
+
+Encrypted DNS (DoH/DoT/Private DNS) may bypass filtering. Only best-effort
+indicators for known DoH resolver IPs are available (toggle in the Ad Blocking
+screen). Notification filtering is opt-in and conservative.
+
 ## ADB and classification limits
 
 - Use one authorized device; specify `--device SERIAL` when needed.

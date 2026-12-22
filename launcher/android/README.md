@@ -6,11 +6,13 @@ Home screen shows launchable installed apps and opens them on tap. Dashboard,
 device information, an icon app drawer, searchable installed-app inventory,
 privacy grants, history import and performance snapshot screens are available.
 English, Telugu and Hindi translations and a saved language selector are
-included. HOME runtime and default selection have not been tested on a physical
-device.
+included. The v1.2.0 debug APK has been installed and launched on a physical
+Android device (recorded in the root `README.md` and `RELEASE_NOTES.md`).
+HOME runtime and default selection on a physical device have not been
+verified.
 
 The app does not use ADB, root, uninstall, or disable APIs. Android package
-visibility and manufacturer API differences limit what it can report;
+visibility and manufacturer API differences limit what it can report.
 The manifest includes a launcher intent query and declares `QUERY_ALL_PACKAGES`
 for the full inventory and permission review; Google Play distribution may
 require policy approval for this broad visibility.
@@ -42,12 +44,12 @@ of improvement; ADB-based app start timing remains a desktop-toolkit function.
 
 Use Java 21 and install Android SDK Platform 35 with Android SDK Build Tools
 35.0.0.
-From this directory, run `./gradlew assembleDebug`. The wrapper downloads
+From `launcher/android/`, run `./gradlew assembleDebug`. The wrapper downloads
 Gradle 8.9 on first use. The APK is written to
 `app/build/outputs/apk/debug/app-debug.apk`.
 
 Install from the repository root with `adb install -r
 launcher/android/app/build/outputs/apk/debug/app-debug.apk`, then select
 AegisDroid in the Android Home app chooser or in Settings → Apps → Default apps
-→ Home app. The exact settings path can vary by OEM. This project has not yet
-been exercised on a physical device.
+→ Home app. The exact settings path can vary by OEM. HOME runtime and default
+Home selection on a physical device have not been verified.

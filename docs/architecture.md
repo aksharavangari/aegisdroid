@@ -52,11 +52,24 @@ The manifest includes a launcher intent query and requests `QUERY_ALL_PACKAGES`
 for full inventory/permission review; store policy approval may be needed. The
 APK does not connect to ADB or modify other packages.
 
+The `adblock` package adds a local VPN service (`AegisDroidVpnService`) that
+creates a TUN interface and filters DNS traffic in DNS-only mode (UDP/53).
+It provides essential-domain protection and allowlist precedence before
+blocklist entries, a bounded DNS response cache for forwarded queries,
+best-effort blocking of known DoH resolver IPs, and an optional HTTPS
+trusted blocklist source with validation and rollback. An opt-in
+notification listener filters promotional notifications conservatively.
+The app also provides an AdGuard Private DNS guided flow and OEM/browser
+protection screens.
+
 ## Verification status
 
 Automated Python tests cover scanning/classification, malformed rules, protected
 and unknown package denial, confirmation rejection, state recording, export and
 measurement parsing. `assembleDebug` and `lintDebug` compile and inspect the
-Android project. A successful build does not verify Home selection, PackageManager
-results, permissions or UI navigation on a physical device; those tests remain
-outstanding. No real-device performance comparison has been performed.
+Android project. The recorded v1.2.0 release verification states that the v1.2.0
+debug APK was installed and launched on a physical Android device (see the root
+`README.md` and `RELEASE_NOTES.md`). A successful build does not verify Home
+selection, PackageManager results, permissions or UI navigation on a physical
+device; those tests remain outstanding. Instrumentation tests on a device
+require a connected device and remain unexecuted.
